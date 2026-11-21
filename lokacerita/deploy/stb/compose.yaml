@@ -1,0 +1,43 @@
+# LokaCerita di STB: core-service + gateway Nginx + Cloudflare Tunnel.
+# Jalankan dari folder ini:  docker compose up -d --build
+# Tidak ada port host yang dibuka untuk API/database; akses publik lewat tunnel HTTPS.
+
+services:
+  core-service:
+    build: ../../services/core-service
+    restart: unless-stopped
+    env_file: .env              # rahasia, jangan di-commit
+    volumes:
+      - core-data:/data         # database SQLite persisten
+    mem_limit: 256m             # jaga STB tidak hang
+    cpus: 0.5
+    networks: [internal]
+
+  gateway:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    depends_on:
+      core-service:
+        condition: service_healthy
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    mem_limit: 64m
+    cpus: 0.25
+    networks: [internal]
+    # Buka baris di bawah HANYA untuk uji di jaringan lokal (http://IP-STB:8080/api/health).
+    # ports: ["8080:80"]
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
+    depends_on: [gateway]
+    mem_limit: 64m
+    cpus: 0.25
+    networks: [internal]
+
+volumes:
+  core-data:
+
+networks:
+  internal:
