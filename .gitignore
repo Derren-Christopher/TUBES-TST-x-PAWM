@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Data lokal
+services/core-service/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Rahasia
+.env
+!.env.example
+
+# Expo / Node (untuk apps/mobile nanti)
+node_modules/
+.expo/
+dist/
+web-build/
