@@ -1,7 +1,6 @@
-"""Seed konten MVP Kota Bandung: misi inti "Jejak Kolonial" dengan 2 titik.
+"""Seed konten MVP Kota Bandung: misi inti "Jejak Kolonial" (2 titik) dan "Jejak Ganesha" (1 titik di ITB).
 
 Teks cerita dan kuis diambil dari desain Figma kelompok. Sebelum demo:
-  - VERIFIKASI koordinat di Google Maps (terutama km-0, yang masih perkiraan).
   - Verifikasi isi cerita dan rujukan oleh "kurator" (anggota kelompok).
 Isi tabel konten di-upsert, jadi mengubah file ini lalu restart akan memperbarui konten.
 """
@@ -15,7 +14,7 @@ LOCATIONS = [
         "id": "km-0", "city_id": "bandung",
         "name_id": "Titik Nol Kilometer", "name_en": "Kilometer Zero",
         "address": "Jl. Asia Afrika, Bandung", "category": "history",
-        # PERKIRAAN: tugu berada di depan Kantor Dinas Bina Marga dan Penataan Ruang Jabar. Cek ulang!
+        # Tugu di depan Kantor Dinas Bina Marga dan Penataan Ruang Jabar (koordinat dari Google Maps).
         "latitude": -6.921381534111622, "longitude": 107.61117211799434, "is_published": 1, "radius_m": 100,
     },
     {
@@ -24,6 +23,14 @@ LOCATIONS = [
         "address": "Jl. Asia Afrika No. 65, Bandung", "category": "history",
         # Sumber: koordinat artikel Wikipedia "Merdeka Building" (6.92114°S 107.60922°E).
         "latitude": -6.92114, "longitude": 107.60922, "is_published": 1, "radius_m": 100,
+    },
+    {
+        "id": "aula-barat-itb", "city_id": "bandung",
+        "name_id": "Aula Barat ITB", "name_en": "ITB West Hall",
+        "address": "Kampus ITB Ganesha, Jl. Ganesa No. 10, Bandung", "category": "history",
+        # Koordinat dari Google Maps (Aula Barat ITB, Jl. Ganesha No. 10).
+        # Radius 150 m supaya check-in tetap mudah di area kampus walau GPS kurang akurat.
+        "latitude": -6.8924251, "longitude": 107.6099353, "is_published": 1, "radius_m": 150,
     },
 ]
 
@@ -62,6 +69,27 @@ STORIES = [
                    "Conference now keeps the records of that historic gathering."),
         },
         "sources": [{"id": "src-gm-1", "citation": "Museum Konperensi Asia Afrika - Kementerian Luar Negeri", "url": None}],
+        "media": [],
+    },
+    {
+        "id": "story-aula-barat-itb", "location_id": "aula-barat-itb", "label": "historical_fact",
+        "translations": {
+            "id": ("Aula Barat ITB",
+                   "Aula Barat dan Aula Timur adalah gedung kuliah pertama Technische Hoogeschool te Bandoeng, cikal "
+                   "bakal ITB. Arsitek Henri Maclaine Pont merancangnya pada 1918, dan sekolah tinggi ini dibuka pada "
+                   "3 Juli 1920.\n\n"
+                   "Perhatikan atapnya yang bertingkat dan melengkung. Bentuk itu terinspirasi dari atap tradisional "
+                   "Nusantara, sementara rangka di dalamnya memakai kayu berlapis (laminated wood) yang saat itu "
+                   "tergolong teknologi modern."),
+            "en": ("ITB West Hall",
+                   "The West and East Halls were the first lecture buildings of the Technische Hoogeschool te Bandoeng, "
+                   "the forerunner of ITB. Architect Henri Maclaine Pont designed them in 1918, and the school opened "
+                   "on 3 July 1920.\n\n"
+                   "Look at the tiered, curving roof. Its shape draws on traditional roofs from across the archipelago, "
+                   "while the frame inside uses laminated wood, a modern technique at the time."),
+        },
+        "sources": [{"id": "src-itb-1", "citation": "Humas ITB - Aula Barat dan Aula Timur ITB, cagar budaya",
+                     "url": "https://itb.ac.id/news/itbs-west-hall-and-east-hall-proposed-as-national-cultural-heritage-sites/62869"}],
         "media": [],
     },
 ]
@@ -104,6 +132,33 @@ MISSIONS = [
                             "options": [
                                 {"id": "q-gm-1-true", "label_id": "Benar", "label_en": "True", "is_correct": 1},
                                 {"id": "q-gm-1-false", "label_id": "Salah", "label_en": "False", "is_correct": 0},
+                            ],
+                        },
+                    ],
+                },
+            },
+        ],
+    },
+    {
+        "id": "jejak-ganesha", "city_id": "bandung", "kind": "core", "is_published": 1,
+        "title_id": "Jejak Ganesha", "title_en": "Ganesha Trail",
+        "description_id": "Kunjungi gedung kuliah pertama sekolah teknik tertua di Indonesia.",
+        "description_en": "Visit the first lecture hall of Indonesia's oldest engineering school.",
+        "cover_url": None,
+        "steps": [
+            {
+                "id": "jejak-ganesha-1", "location_id": "aula-barat-itb", "position": 1,
+                "quiz": {
+                    "id": "quiz-aula-barat-itb", "pass_percent": 100, "xp_reward": 50,
+                    "questions": [
+                        {
+                            "id": "q-itb-1", "position": 1, "kind": "multiple_choice",
+                            "prompt_id": "Siapa arsitek yang merancang Aula Barat ITB?",
+                            "prompt_en": "Which architect designed the ITB West Hall?",
+                            "options": [
+                                {"id": "q-itb-1-a", "label_id": "Henri Maclaine Pont", "label_en": "Henri Maclaine Pont", "is_correct": 1},
+                                {"id": "q-itb-1-b", "label_id": "Wolff Schoemaker", "label_en": "Wolff Schoemaker", "is_correct": 0},
+                                {"id": "q-itb-1-c", "label_id": "Albert Aalbers", "label_en": "Albert Aalbers", "is_correct": 0},
                             ],
                         },
                     ],

@@ -13,7 +13,9 @@ COPY app ./app
 COPY migrations ./migrations
 COPY seeds ./seeds
 
-RUN useradd --create-home --uid 10001 lokacerita && mkdir -p /data && chown lokacerita /data
+# chmod: file yang disalin dari Windows (scp) bisa berizin 700, sehingga user non-root tidak bisa membacanya.
+RUN chmod -R a+rX /srv \
+ && useradd --create-home --uid 10001 lokacerita && mkdir -p /data && chown lokacerita /data
 USER lokacerita
 VOLUME ["/data"]
 EXPOSE 8000

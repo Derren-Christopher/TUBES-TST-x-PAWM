@@ -994,8 +994,8 @@
   },
   "servers": [
     {
-      "url": "https://<nama-kelompok>.stei.site",
-      "description": "STB K02 (ganti dengan hostname kelompok)"
+      "url": "https://derren.stei.site",
+      "description": "STB K02 (produksi)"
     },
     {
       "url": "http://localhost:8000",

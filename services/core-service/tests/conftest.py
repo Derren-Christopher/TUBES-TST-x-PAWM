@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 # Koordinat seed (sama persis dengan seeds/bandung.py) agar check-in berhasil.
 KM0 = (-6.921381534111622, 107.61117211799434)
 MERDEKA = (-6.92114, 107.60922)
+ITB = (-6.8924251, 107.6099353)
 
 
 @pytest.fixture()
@@ -35,9 +36,9 @@ def register_and_login(client, email=None):
     return {"Authorization": f"Bearer {r.json()['token']}"}
 
 
-def check_in(client, h, location_id, coords):
+def check_in(client, h, location_id, coords, mission_id="jejak-kolonial"):
     return client.post("/api/v1/check-ins", headers=h, json={
-        "missionId": "jejak-kolonial", "locationId": location_id, "lat": coords[0], "lng": coords[1]})
+        "missionId": mission_id, "locationId": location_id, "lat": coords[0], "lng": coords[1]})
 
 
 def attempt(client, h, quiz_id, check_in_id, answers, attempt_id=None):

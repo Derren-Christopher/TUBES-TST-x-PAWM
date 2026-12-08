@@ -2,7 +2,7 @@
 kirim ulang idempoten, kuis gagal lalu diulang, validasi form daftar akun, dan baca ulang cerita."""
 import uuid
 
-from conftest import KM0, MERDEKA, attempt, check_in, register_and_login
+from conftest import ITB, KM0, MERDEKA, attempt, check_in, register_and_login
 
 KM0_RIGHT = [("q-km-0-1", "q-km-0-1-a")]
 KM0_WRONG = [("q-km-0-1", "q-km-0-1-b")]
@@ -49,7 +49,7 @@ def test_catalog_with_partner_key_and_bearer(client):
     r = client.get("/api/v1/locations?city=bandung", headers={"X-API-Key": "mitra-transitku"})
     assert r.status_code == 200
     items = r.json()["items"]
-    assert {i["id"] for i in items} == {"km-0", "gedung-merdeka"}
+    assert {i["id"] for i in items} == {"km-0", "gedung-merdeka", "aula-barat-itb"}
     assert {"nameId", "nameEn", "address", "radiusM"} <= set(items[0])
     assert client.get("/api/v1/locations", headers={"X-API-Key": "kunci-salah"}).json()["code"] == "API_KEY_INVALID"
     h = register_and_login(client)
@@ -117,16 +117,24 @@ def test_full_flow_until_gold_stamp(client):
     assert mat2["quiz"]["questions"][0]["options"][0]["label"] == "True"
     res2 = attempt(client, h, mat2["quiz"]["quizId"], ci2, GM_RIGHT).json()
     assert res2["passed"] and res2["missionCompleted"] and res2["nextLocation"] is None
-    assert res2["passportTier"] == "gold" and res2["cityCompleted"] is True
+    # Misi inti kedua (Jejak Ganesha) belum selesai, jadi paspor belum emas
+    assert res2["passportTier"] == "none" and res2["cityCompleted"] is False
+
+    # Titik 3: Aula Barat ITB (misi Jejak Ganesha)
+    ci3 = check_in(client, h, "aula-barat-itb", ITB, "jejak-ganesha")
+    assert ci3.status_code == 201, ci3.text
+    res3 = attempt(client, h, "quiz-aula-barat-itb", ci3.json()["checkInId"], [("q-itb-1", "q-itb-1-a")]).json()
+    assert res3["passed"] and res3["missionCompleted"]
+    assert res3["passportTier"] == "gold" and res3["cityCompleted"] is True
 
     passport = client.get("/api/v1/me/passport?city=bandung", headers=h).json()
     assert passport["tier"] == "gold"
-    assert [s["locationId"] for s in passport["stamps"]][0] in {"km-0", "gedung-merdeka"}
-    assert passport["progress"] == {"coreLocations": {"completed": 2, "total": 2},
-                                    "coreMissions": {"completed": 1, "total": 1}}
+    assert {s["locationId"] for s in passport["stamps"]} == {"km-0", "gedung-merdeka", "aula-barat-itb"}
+    assert passport["progress"] == {"coreLocations": {"completed": 3, "total": 3},
+                                    "coreMissions": {"completed": 2, "total": 2}}
     progress = client.get("/api/v1/me/progress", headers=h).json()
-    assert progress["totalXp"] == 100
-    assert progress["quizzes"] == {"total": 2, "passed": 2, "remaining": 0, "attempts": 2}
+    assert progress["totalXp"] == 150
+    assert progress["quizzes"] == {"total": 3, "passed": 3, "remaining": 0, "attempts": 3}
     missions = client.get("/api/v1/missions", headers=h).json()["items"]
     assert missions[0]["status"] == "completed"
 
@@ -203,7 +211,7 @@ def test_empty_passport(client):
     h = register_and_login(client)
     p = client.get("/api/v1/me/passport", headers=h).json()
     assert p["tier"] == "none" and p["stamps"] == []
-    assert p["progress"]["coreLocations"] == {"completed": 0, "total": 2}
+    assert p["progress"]["coreLocations"] == {"completed": 0, "total": 3}
 
 
 def test_bad_lang_is_validation_error(client):

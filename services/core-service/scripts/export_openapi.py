@@ -17,7 +17,7 @@ from app.main import create_app  # noqa: E402
 
 spec = create_app().openapi()
 spec["servers"] = [
-    {"url": "https://<nama-kelompok>.stei.site", "description": "STB K02 (ganti dengan hostname kelompok)"},
+    {"url": "https://derren.stei.site", "description": "STB K02 (produksi)"},
     {"url": "http://localhost:8000", "description": "Pengembangan lokal"},
 ]
 out = ROOT.parent.parent / "docs" / "openapi.json"
