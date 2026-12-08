@@ -1,0 +1,36 @@
+# LokaCerita di STB: core-service + gateway Nginx.
+# Jalankan dari folder ini:  docker compose up -d --build
+# Akses publik lewat Cloudflare Tunnel yang dipasang di STB sebagai layanan sistem (cloudflared),
+# dengan public hostname derren.stei.site, path ^/api(/.*)?$ -> http://localhost:80 (Nginx aaPanel),
+# lalu Nginx aaPanel meneruskan /api/ ke gateway ini di 127.0.0.1:8081 (lihat aapanel-lokacerita.conf).
+
+services:
+  core-service:
+    build: ../../services/core-service
+    restart: unless-stopped
+    env_file: .env              # rahasia, jangan di-commit
+    volumes:
+      - core-data:/data         # database SQLite persisten
+    mem_limit: 256m             # jaga STB tidak hang
+    cpus: 0.5
+    networks: [internal]
+
+  gateway:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    depends_on:
+      core-service:
+        condition: service_healthy
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    mem_limit: 64m
+    cpus: 0.25
+    networks: [internal]
+    # Hanya terbuka untuk STB sendiri (127.0.0.1); cloudflared meneruskan request publik ke sini.
+    ports: ["127.0.0.1:8081:80"]
+
+volumes:
+  core-data:
+
+networks:
+  internal:

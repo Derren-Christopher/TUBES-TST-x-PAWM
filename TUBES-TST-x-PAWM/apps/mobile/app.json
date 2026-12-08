@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "LokaCerita",
+    "slug": "lokacerita",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#4E1019"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "id.stei.lokacerita"
+    },
+    "android": {
+      "package": "id.stei.lokacerita",
+      "adaptiveIcon": {
+        "backgroundColor": "#7B1E2B",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "LokaCerita memakai lokasimu untuk membuka cerita saat kamu tiba di titik misi."
+        }
+      ]
+    ]
+  }
+}
