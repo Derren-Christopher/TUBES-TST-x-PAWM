@@ -19,10 +19,22 @@ const HTML = `<!DOCTYPE html><html><head>
   .leaflet-control-attribution{font-size:9px;background:rgba(250,244,232,.8)}
 </style></head><body><div id="map"></div><script>
   var map = L.map('map', { zoomControl:false, attributionControl:true }).setView([-6.9175,107.6191], 14);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains:'abcd',
-    attribution:'&copy; OpenStreetMap contributors &copy; CARTO'
+  // Tile utama: OpenStreetMap (tanpa API key). Kalau banyak tile gagal dimuat
+  // (mis. diblokir), otomatis pindah ke tile Esri yang juga tidak butuh key.
+  var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution:'&copy; OpenStreetMap contributors'
   }).addTo(map);
+  var tileErrors = 0, switched = false;
+  tiles.on('tileerror', function(){
+    if (switched || ++tileErrors < 4) return;
+    switched = true;
+    map.removeLayer(tiles);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution:'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap contributors'
+    }).addTo(map);
+  });
   var layer = L.layerGroup().addTo(map), userLayer = L.layerGroup().addTo(map), last = null, fitted = false, pad = {top:120,bottom:320};
   function send(m){ window.ReactNativeWebView && window.ReactNativeWebView.postMessage(JSON.stringify(m)); }
   window.update = function(d){
@@ -79,7 +91,10 @@ const LeafletMap = forwardRef(function LeafletMap({ steps, target, user, padding
       <WebView
         ref={web}
         originWhitelist={['*']}
-        source={{ html: HTML }}
+        // baseUrl memberi header Referer pada request tile; tanpa ini server tile
+        // menolak request dan menampilkan gambar "API key required"/"Access blocked".
+        source={{ html: HTML, baseUrl: 'https://github.com/Derren-Christopher/TUBES-TST-x-PAWM' }}
+        applicationNameForUserAgent="TUBES-TST-x-PAWM-mobile/1.0"
         style={styles.web}
         javaScriptEnabled
         domStorageEnabled
