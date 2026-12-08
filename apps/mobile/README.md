@@ -4,7 +4,7 @@ Aplikasi wisata sejarah Bandung: datangi titik misi, check-in dengan GPS asli, b
 
 - **Expo SDK 57** (React Native 0.86), berjalan di **Expo Go** (tinggal scan QR).
 - Navigasi **React Navigation**: stack (Sambutan → Masuk/Daftar, Beranda → Peta misi → Cerita → Kuis → Hasil) + tab (Misi, Paspor, Profil).
-- **Peta asli** (`react-native-maps`) dan **deteksi lokasi** (`expo-location`). Keputusan "sudah sampai atau belum" dihitung **backend** (geofence), bukan di HP.
+- **Peta asli** (Leaflet + OpenStreetMap lewat `react-native-webview`, tanpa API key) dan **deteksi lokasi** (`expo-location`). Keputusan "sudah sampai atau belum" dihitung **backend** (geofence), bukan di HP.
 - Token login disimpan aman dengan `expo-secure-store`.
 
 ## Cara menjalankan
@@ -23,7 +23,7 @@ Aplikasi wisata sejarah Bandung: datangi titik misi, check-in dengan GPS asli, b
 
 | Email | Kata sandi |
 |---|---|
-| `demo@lokacerita.id` | `GantiPasswordIni123` |
+| `demo@lokacerita.id` | `lokacerita123` |
 
 Atau buat akun baru dari layar **Daftar akun** (ada validasi nama, format email, kata sandi minimal 8 karakter, dan konfirmasi kata sandi).
 
@@ -62,7 +62,7 @@ src/theme/                   warna + tipografi (Cormorant Garamond, Cinzel, Aleg
 
 ## Build APK (opsional)
 
-Peta Google di APK butuh API key Google Maps (`android.config.googleMaps.apiKey` lewat `app.config.js`). Untuk Expo Go tidak perlu.
+Peta memakai OpenStreetMap, jadi APK juga tidak butuh API key Google Maps.
 ```bash
 npx eas-cli@latest build -p android --profile preview
 ```

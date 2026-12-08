@@ -1,29 +1,17 @@
-// Peta misi: peta asli + lokasi GPS HP + check-in ke backend (geofence dihitung server)
+// Peta misi: peta OpenStreetMap (Leaflet) + lokasi GPS HP + check-in ke backend (geofence dihitung server)
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
-import MapView, { Circle, Marker, Polyline } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { Button, Card, Chip, CircleButton, ErrorView, LoadingView, PaperBackground, ProgressBar, Thumb } from '../components/ui';
+import LeafletMap from '../components/LeafletMap';
 import * as Api from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { checkInErrorMessage, distanceM, formatDistance } from '../utils/geo';
 import { COLORS } from '../theme/colors';
 import { FONTS, TYPE } from '../theme/typography';
-
-// Gaya peta bernuansa kertas (berlaku untuk Google Maps di Android)
-const MAP_STYLE = [
-  { elementType: 'geometry', stylers: [{ color: '#efe0c4' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#6b5e52' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#f6ebd6' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#faf4e8' }] },
-  { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#f3ddae' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#9fc0b8' }] },
-  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#c9cf9c' }] },
-  { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
-];
 
 export default function MissionMapScreen({ route, navigation }) {
   const { missionId } = route.params;
@@ -70,15 +58,7 @@ export default function MissionMapScreen({ route, navigation }) {
   const inside = dist != null && target && dist <= target.radiusM;
 
   // Arahkan peta agar semua titik (dan posisi HP) terlihat
-  const fitAll = useCallback(() => {
-    if (!mapRef.current || !steps.length) return;
-    const coords = steps.map((s) => ({ latitude: s.location.latitude, longitude: s.location.longitude }));
-    if (pos) coords.push({ latitude: pos.latitude, longitude: pos.longitude });
-    mapRef.current.fitToCoordinates(coords, {
-      edgePadding: { top: insets.top + 90, right: 50, bottom: 320, left: 50 },
-      animated: true,
-    });
-  }, [steps, pos, insets.top]);
+  const fitAll = useCallback(() => mapRef.current?.fitAll(), []);
 
   const doCheckIn = async () => {
     if (!active) return;
@@ -105,50 +85,16 @@ export default function MissionMapScreen({ route, navigation }) {
   if (error && !mission) return <View style={{ flex: 1 }}><PaperBackground /><ErrorView message={error} onRetry={load} /></View>;
   if (!mission) return <View style={{ flex: 1 }}><PaperBackground /><LoadingView /></View>;
 
-  const first = steps[0]?.location;
-  const initialRegion = first
-    ? { latitude: first.latitude, longitude: first.longitude, latitudeDelta: 0.012, longitudeDelta: 0.012 }
-    : { latitude: -6.9175, longitude: 107.6191, latitudeDelta: 0.05, longitudeDelta: 0.05 };
-
   return (
     <View style={{ flex: 1, backgroundColor: '#EFE0C4' }}>
-      <MapView
+      <LeafletMap
         ref={mapRef}
         style={StyleSheet.absoluteFill}
-        initialRegion={initialRegion}
-        customMapStyle={MAP_STYLE}
-        showsUserLocation={perm === 'granted'}
-        showsMyLocationButton={false}
-        toolbarEnabled={false}
-        onMapReady={fitAll}
-      >
-        {steps.length > 1 ? (
-          <Polyline
-            coordinates={steps.map((s) => ({ latitude: s.location.latitude, longitude: s.location.longitude }))}
-            strokeColor={COLORS.marun}
-            strokeWidth={3}
-            lineDashPattern={[2, 8]}
-          />
-        ) : null}
-        {target ? (
-          <Circle center={{ latitude: target.latitude, longitude: target.longitude }} radius={target.radiusM}
-            strokeColor="rgba(123,30,43,0.7)" fillColor="rgba(123,30,43,0.12)" strokeWidth={2} />
-        ) : null}
-        {steps.map((s) => (
-          <Marker key={s.stepId} coordinate={{ latitude: s.location.latitude, longitude: s.location.longitude }}
-            title={`${s.position}. ${s.location.name}`} description={s.location.address} tracksViewChanges={false}>
-            <View style={styles.pinWrap}>
-              <View style={[styles.pin, s.status === 'active' && styles.pinActive, s.status === 'completed' && styles.pinDone]}>
-                {s.status === 'completed'
-                  ? <Feather name="check" size={18} color={COLORS.tinta} />
-                  : s.status === 'locked'
-                    ? <Feather name="lock" size={15} color={COLORS.abu} />
-                    : <Text style={styles.pinNum}>{s.position}</Text>}
-              </View>
-            </View>
-          </Marker>
-        ))}
-      </MapView>
+        steps={steps}
+        target={target}
+        user={perm === 'granted' ? pos : null}
+        padding={{ top: insets.top + 90, bottom: 330 }}
+      />
 
       <View style={[styles.top, { top: insets.top + 8 }]}>
         <CircleButton icon="arrow-left" onPress={() => navigation.goBack()} label="Kembali" />
