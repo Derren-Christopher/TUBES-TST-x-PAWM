@@ -63,12 +63,14 @@ def test_catalog_with_partner_key_and_bearer(client):
     assert {i["id"] for i in items} == {"km-0", "gedung-merdeka", "aula-barat-itb", *new_locations}
     assert {"nameId", "nameEn", "address", "radiusM"} <= set(items[0])
     assert all(i["descriptionId"] and i["descriptionEn"] for i in items)
-    for item in (item for item in items if item["id"] in new_locations):
-        assert item["category"] == new_locations[item["id"]]
+    for item in items:
         assert item["funFactId"] and item["funFactEn"] and item["funFactSourceUrl"].startswith("https://")
-    item = next(i for i in items if i["id"] == "museum-barli")
-    detail = client.get("/api/v1/locations/museum-barli", headers={"X-API-Key": "mitra-transitku"})
-    assert detail.status_code == 200 and detail.json() == item
+        if item["id"] in new_locations:
+            assert item["category"] == new_locations[item["id"]]
+    for location_id in ("km-0", "gedung-merdeka", "aula-barat-itb", "museum-barli"):
+        item = next(i for i in items if i["id"] == location_id)
+        detail = client.get(f"/api/v1/locations/{location_id}", headers={"X-API-Key": "mitra-transitku"})
+        assert detail.status_code == 200 and detail.json() == item
     assert client.get("/api/v1/locations", headers={"X-API-Key": "kunci-salah"}).json()["code"] == "API_KEY_INVALID"
     h = register_and_login(client)
     assert client.get("/api/v1/locations/gedung-merdeka", headers=h).json()["nameEn"] == "Merdeka Building"

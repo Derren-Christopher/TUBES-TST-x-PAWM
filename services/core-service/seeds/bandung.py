@@ -96,6 +96,13 @@ CATALOG_DESCRIPTIONS = [
                           "awal abad ke-19 ikut membentuk perkembangan Bandung.",
         "description_en": "This small marker on Jalan Asia Afrika recalls how the early 19th-century road network "
                           "helped shape Bandung.",
+        "fun_fact": {
+            "fact_id": "Di dekat tugu nol kilometer ada monumen mesin penggilas jalan uap yang dikenal sebagai "
+                       "stoomwals.",
+            "fact_en": "Near the zero-kilometre marker stands a monument featuring a steam road roller, also "
+                       "known as a stoomwals.",
+            "source_url": "https://www.jpnn.com/news/titik-nol-kilometer-bandung-ada-kisah-kekejaman-di-sana?page=2",
+        },
     },
     {
         "location_id": "gedung-merdeka",
@@ -103,6 +110,13 @@ CATALOG_DESCRIPTIONS = [
                           "menyimpan dokumentasi pertemuan bersejarah melalui museum di dalamnya.",
         "description_en": "Once known as the Concordia building, this landmark on Jalan Asia Afrika now houses "
                           "a museum that preserves records of a historic gathering.",
+        "fun_fact": {
+            "fact_id": "Pada masa pendudukan Jepang, bangunan utama pernah bernama Dai Toa Kaikan dan digunakan "
+                       "sebagai pusat kebudayaan.",
+            "fact_en": "During the Japanese occupation, the main building was called Dai Toa Kaikan and served "
+                       "as a cultural centre.",
+            "source_url": "https://mkaa.kemlu.go.id/halaman/Gedung-Merdeka",
+        },
     },
     {
         "location_id": "aula-barat-itb",
@@ -110,6 +124,13 @@ CATALOG_DESCRIPTIONS = [
                           "menggunakan teknologi kayu berlapis yang modern pada masanya.",
         "description_en": "The West Hall draws on traditional roofs from across the Indonesian archipelago, "
                           "with a laminated-wood frame that was modern for its time.",
+        "fun_fact": {
+            "fact_id": "Aula Barat punya bangunan kembar, Aula Timur. Keduanya dirancang simetris dan dipisahkan "
+                       "oleh gerbang utama kampus Ganesha.",
+            "fact_en": "The West Hall has a twin, the East Hall. The pair was designed symmetrically, with the "
+                       "main Ganesha campus gate between them.",
+            "source_url": "https://itb.ac.id/berita/detail/2688/aula-barat-dan-aula-timur-itb-citra-lokal-yang-monumental",
+        },
     },
     # Ringkasan dan fakta kurasi untuk sembilan destinasi sejarah dan seni budaya.
     {
