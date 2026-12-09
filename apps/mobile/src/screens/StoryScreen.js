@@ -1,4 +1,4 @@
-// Cerita: terbuka setelah check-in berhasil. Juga menampilkan data dari API kelompok lain.
+// Cerita: terbuka setelah check-in berhasil. (Kartu TransitKu/JejakBandung ada di peta misi, sebelum check-in.)
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SvgXml } from 'react-native-svg';
@@ -10,7 +10,6 @@ import * as Api from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { sealXml } from '../illustrations/art';
 import { FadeIn, Skeleton } from '../components/motion';
-import { TrailsCard, TransitCard } from '../components/PartnerCards';
 import { CATEGORY_LABEL } from '../utils/rank';
 import { COLORS, themed } from '../theme/colors';
 import { TYPE } from '../theme/typography';
@@ -22,8 +21,6 @@ export default function StoryScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
   const [mat, setMat] = useState(null);
   const [error, setError] = useState(null);
-  const [transit, setTransit] = useState(undefined);
-  const [trails, setTrails] = useState(undefined);
 
   const load = useCallback(async () => {
     try {
@@ -35,12 +32,6 @@ export default function StoryScreen({ route, navigation }) {
   }, [checkInId, lang]);
 
   useEffect(() => { load(); }, [load]);
-
-  // Data dari kelompok lain lewat integration-service (boleh gagal, layar tetap jalan)
-  useEffect(() => {
-    Api.getTransitToLocation(locationId).then(setTransit);
-    Api.getRelatedTrails(locationId).then(setTrails);
-  }, [locationId]);
 
   if (error) return <View style={{ flex: 1 }}><PaperBackground /><ErrorView message={error} onRetry={() => navigation.goBack()} /></View>;
   if (!mat) return (
@@ -93,10 +84,6 @@ export default function StoryScreen({ route, navigation }) {
             <View style={[styles.roll, { bottom: -7 }]} />
             <SvgXml xml={sealXml} width={46} height={46} style={styles.seal} />
           </View>
-
-          {/* Integrasi kelompok lain (lewat integration-service) */}
-          <TransitCard data={transit} />
-          <TrailsCard data={trails} />
         </View>
       </ScrollView>
 

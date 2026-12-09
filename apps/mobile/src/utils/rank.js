@@ -27,3 +27,17 @@ export const CATEGORY_LABEL = {
   local_legend: 'Legenda',
   culinary: 'Kuliner',
 };
+
+// Jenis misi untuk filter di Beranda. Misi yang tidak terdaftar dianggap "fakta".
+// Kuliner tidak masuk sini: itu datang dari integrasi JejakBandung.
+export const MISSION_TYPE = {
+  'jejak-kolonial': 'fakta',
+  'jejak-ganesha': 'legenda',
+};
+
+export const MISSION_TYPES = [
+  { key: 'fakta', label: 'Fakta Sejarah', icon: 'book-open' },
+  { key: 'legenda', label: 'Legenda', icon: 'feather' },
+];
+
+export const missionTypeOf = (missionId) => MISSION_TYPE[missionId] || 'fakta';

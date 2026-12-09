@@ -15,22 +15,22 @@ LOCATIONS = [
         "name_id": "Titik Nol Kilometer", "name_en": "Kilometer Zero",
         "address": "Jl. Asia Afrika, Bandung", "category": "history",
         # Tugu di depan Kantor Dinas Bina Marga dan Penataan Ruang Jabar (koordinat dari Google Maps).
-        "latitude": -6.921381534111622, "longitude": 107.61117211799434, "is_published": 1, "radius_m": 100,
+        "latitude": -6.921381534111622, "longitude": 107.61117211799434, "is_published": 1, "radius_m": 250,
     },
     {
         "id": "gedung-merdeka", "city_id": "bandung",
         "name_id": "Gedung Merdeka", "name_en": "Merdeka Building",
         "address": "Jl. Asia Afrika No. 65, Bandung", "category": "history",
         # Sumber: koordinat artikel Wikipedia "Merdeka Building" (6.92114°S 107.60922°E).
-        "latitude": -6.92114, "longitude": 107.60922, "is_published": 1, "radius_m": 100,
+        "latitude": -6.92114, "longitude": 107.60922, "is_published": 1, "radius_m": 250,
     },
     {
         "id": "aula-barat-itb", "city_id": "bandung",
         "name_id": "Aula Barat ITB", "name_en": "ITB West Hall",
         "address": "Kampus ITB Ganesha, Jl. Ganesa No. 10, Bandung", "category": "history",
         # Koordinat dari Google Maps (Aula Barat ITB, Jl. Ganesha No. 10).
-        # Radius 150 m supaya check-in tetap mudah di area kampus walau GPS kurang akurat.
-        "latitude": -6.8924251, "longitude": 107.6099353, "is_published": 1, "radius_m": 150,
+        # Radius 250 m (sama untuk semua titik) supaya check-in tetap mudah walau GPS kurang akurat.
+        "latitude": -6.8924251, "longitude": 107.6099353, "is_published": 1, "radius_m": 250,
     },
 ]
 
@@ -72,7 +72,7 @@ STORIES = [
         "media": [],
     },
     {
-        "id": "story-aula-barat-itb", "location_id": "aula-barat-itb", "label": "historical_fact",
+        "id": "story-aula-barat-itb", "location_id": "aula-barat-itb", "label": "legend",
         "translations": {
             "id": ("Aula Barat ITB",
                    "Aula Barat dan Aula Timur adalah gedung kuliah pertama Technische Hoogeschool te Bandoeng, cikal "

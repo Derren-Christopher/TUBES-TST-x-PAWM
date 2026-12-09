@@ -107,7 +107,7 @@ curl -s "$BASE/locations?city=bandung" -H "X-API-Key: jejakbandung-ganti-ini"
 
 Konten (titik, cerita, misi, kuis) ada di `seeds/bandung.py` dan di-upsert setiap kali service start
 (`SEED_ON_START=true`). **Sebelum demo, verifikasi koordinat `km-0` di Google Maps**: nilainya masih perkiraan,
-padahal radius check-in hanya 100 m.
+radius check-in sekarang 250 m.
 
 ## Kontrak OpenAPI
 

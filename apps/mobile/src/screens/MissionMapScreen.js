@@ -1,6 +1,6 @@
 // Peta misi: peta OpenStreetMap (Leaflet) + lokasi GPS HP + check-in ke backend (geofence dihitung server)
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Linking, PanResponder, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Linking, PanResponder, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import * as Location from 'expo-location';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { Button, Card, Chip, CircleButton, ErrorView, PaperBackground, ProgressB
 import LeafletMap from '../components/LeafletMap';
 import { Pulse, Skeleton, haptic } from '../components/motion';
 import { useToast } from '../components/feedback';
+import { TrailsCard, TransitCard } from '../components/PartnerCards';
 import * as Api from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { checkInErrorMessage, distanceM, formatDistance } from '../utils/geo';
@@ -20,6 +21,7 @@ export default function MissionMapScreen({ route, navigation }) {
   const { lang } = useAuth();
   const toast = useToast();
   const insets = useSafeAreaInsets();
+  const { height: screenH } = useWindowDimensions();
   const mapRef = useRef(null);
   const [mission, setMission] = useState(null);
   const [error, setError] = useState(null);
@@ -86,6 +88,21 @@ export default function MissionMapScreen({ route, navigation }) {
   const target = active?.location;
   const dist = pos && target ? distanceM(pos, target) : null;
   const inside = dist != null && target && dist <= target.radiusM;
+
+  // Cara ke sini (TransitKu) + tempat di sekitar (JejakBandung) untuk titik aktif, sebelum check-in.
+  // Boleh gagal: kalau integration-service/mitra mati, kartunya saja yang tidak muncul.
+  const [transit, setTransit] = useState(null);
+  const [trails, setTrails] = useState(null);
+  const targetId = target?.id;
+  useEffect(() => {
+    setTransit(null);
+    setTrails(null);
+    if (!targetId) return undefined;
+    let alive = true;
+    Api.getTransitToLocation(targetId).then((d) => alive && setTransit(d));
+    Api.getRelatedTrails(targetId).then((d) => alive && setTrails(d));
+    return () => { alive = false; };
+  }, [targetId]);
 
   // Beri tahu saat pertama kali masuk area titik
   useEffect(() => {
@@ -204,18 +221,23 @@ export default function MissionMapScreen({ route, navigation }) {
             ) : null}
             {/* Batas bagian yang tetap terlihat saat panel diturunkan */}
             <View onLayout={(e) => setPeekH(e.nativeEvent.layout.y + insets.bottom + 18)} />
-            <View style={{ marginVertical: 12 }}><ProgressBar value={mission.completedSteps} total={mission.totalSteps} /></View>
-            <Card style={styles.activeCard}>
-              <Thumb id={target.id} />
-              <View style={{ flex: 1 }}>
-                <Text style={[TYPE.label, { color: COLORS.aksen }]}>Titik aktif · {active.position}</Text>
-                <Text style={TYPE.teksTebal}>{target.name}</Text>
-                <Text style={TYPE.kecil}>{dist != null ? `${formatDistance(dist)} · ` : ''}radius {target.radiusM} m</Text>
-              </View>
-            </Card>
-            {Platform.OS === 'android' && mocked ? (
-              <Text style={[TYPE.kecil, { marginTop: 6, textAlign: 'center' }]}>Lokasi tiruan terdeteksi (mode uji coba).</Text>
-            ) : null}
+            <ScrollView style={{ maxHeight: screenH * 0.42 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>
+              <View style={{ marginVertical: 12 }}><ProgressBar value={mission.completedSteps} total={mission.totalSteps} /></View>
+              <Card style={styles.activeCard}>
+                <Thumb id={target.id} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[TYPE.label, { color: COLORS.aksen }]}>Titik aktif · {active.position}</Text>
+                  <Text style={TYPE.teksTebal}>{target.name}</Text>
+                  <Text style={TYPE.kecil}>{dist != null ? `${formatDistance(dist)} · ` : ''}radius {target.radiusM} m</Text>
+                </View>
+              </Card>
+              {Platform.OS === 'android' && mocked ? (
+                <Text style={[TYPE.kecil, { marginTop: 6, textAlign: 'center' }]}>Lokasi tiruan terdeteksi (mode uji coba).</Text>
+              ) : null}
+              {/* Integrasi kelompok lain: dipakai untuk menuju titik, jadi tampil sebelum check-in */}
+              <TransitCard data={transit} />
+              <TrailsCard data={trails} />
+            </ScrollView>
           </>
         ) : (
           <View style={{ alignItems: 'center', paddingVertical: 8 }}>

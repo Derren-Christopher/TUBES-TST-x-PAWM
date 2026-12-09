@@ -11,16 +11,9 @@ import { FadeIn, Skeleton, haptic } from '../components/motion';
 import * as Api from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { distanceM, formatDistance } from '../utils/geo';
-import { CATEGORY_LABEL, rankOf } from '../utils/rank';
+import { CATEGORY_LABEL, MISSION_TYPES, missionTypeOf, rankOf } from '../utils/rank';
 import { COLORS, themed } from '../theme/colors';
 import { FONTS, TYPE } from '../theme/typography';
-
-const CATEGORIES = [
-  { key: 'history', icon: 'home' },
-  { key: 'culture', icon: 'music' },
-  { key: 'local_legend', icon: 'feather' },
-  { key: 'culinary', icon: 'coffee' },
-];
 
 // Sapaan sesuai jam
 function greeting() {
@@ -111,9 +104,11 @@ export default function HomeScreen({ navigation }) {
   const xp = data.progress.totalXp;
   const rank = rankOf(xp);
   const q = query.trim().toLowerCase();
-  const missions = data.missions.filter((m) => !q || m.title.toLowerCase().includes(q));
+  const missions = data.missions
+    .filter((m) => !category || missionTypeOf(m.id) === category)
+    .filter((m) => !q || m.title.toLowerCase().includes(q));
   const nearby = data.locations
-    .filter((l) => !category || l.category === category)
+    .filter((l) => !category || (missionOf[l.id] && missionTypeOf(missionOf[l.id]) === category))
     .filter((l) => !q || (lang === 'en' ? l.nameEn : l.nameId).toLowerCase().includes(q))
     .map((l) => ({ ...l, dist: here ? distanceM(here, l) : null }))
     .sort((a, b) => (a.dist ?? 1e12) - (b.dist ?? 1e12));
@@ -154,14 +149,12 @@ export default function HomeScreen({ navigation }) {
 
         <FadeIn delay={80}>
         <View style={styles.cats}>
-          {CATEGORIES.map((c) => {
+          {[{ key: null, label: 'Semua', icon: 'grid' }, ...MISSION_TYPES].map((c) => {
             const on = category === c.key;
             return (
-              <Pressable key={c.key} onPress={() => { haptic.select(); setCategory(on ? null : c.key) }} style={styles.cat} accessibilityState={{ selected: on }}>
-                <View style={[styles.catIcon, on && styles.catIconOn]}>
-                  <Feather name={c.icon} size={22} color={on ? COLORS.kartu : COLORS.aksen} />
-                </View>
-                <Text style={[TYPE.label, { color: COLORS.judul }]}>{CATEGORY_LABEL[c.key]}</Text>
+              <Pressable key={c.label} onPress={() => { haptic.select(); setCategory(c.key) }} style={[styles.cat, on && styles.catOn]} accessibilityRole="button" accessibilityState={{ selected: on }}>
+                <Feather name={c.icon} size={15} color={on ? COLORS.kartu : COLORS.aksen} />
+                <Text style={[TYPE.label, { color: on ? COLORS.kartu : COLORS.judul }]}>{c.label}</Text>
               </Pressable>
             );
           })}
@@ -169,7 +162,7 @@ export default function HomeScreen({ navigation }) {
 
         </FadeIn>
         <SectionHead title="Misi untukmu" />
-        {missions.length === 0 ? <MascotState mood="mikir" title="Misinya tidak ketemu" text={`Tidak ada misi dengan kata "${query.trim()}". Coba kata lain.`} /> : null}
+        {missions.length === 0 ? <MascotState mood="mikir" title="Misinya tidak ketemu" text={q ? `Tidak ada misi dengan kata "${query.trim()}". Coba kata lain.` : 'Belum ada misi di jenis ini. Coba pilih "Semua".'} /> : null}
         {missions.map((m, mi) => {
           const detail = data.details.find((d) => d.id === m.id);
           const cover = detail?.steps.find((s) => s.status === 'active')?.location.id || detail?.steps[0]?.location.id;
@@ -177,7 +170,7 @@ export default function HomeScreen({ navigation }) {
             <FadeIn key={m.id} delay={140 + mi * 90}>
             <Pressable onPress={() => navigation.navigate('MissionMap', { missionId: m.id })} style={({ pressed }) => [styles.mission, pressed && { opacity: 0.92 }]}>
               <Scene id={cover} width="100%" height={142} />
-              <LinearGradientBox from="rgba(78,16,25,0)" to="rgba(78,16,25,0.92)" style={StyleSheet.absoluteFill} />
+              <LinearGradientBox from="rgba(40,10,14,0)" to="rgba(40,10,14,0.72)" style={styles.missionShade} />
               <View style={styles.missionRibbon}>
                 <Ribbon label={m.status === 'completed' ? 'SELESAI' : m.kind === 'core' ? 'MISI INTI' : 'MISI RAHASIA'} variant="emas" />
               </View>
@@ -224,13 +217,14 @@ const styles = themed(() => ({
   level: { fontFamily: FONTS.logo, fontSize: 9.5, letterSpacing: 1.2, color: COLORS.aksen },
   search: { marginTop: 10, height: 44, borderRadius: 999, backgroundColor: COLORS.permukaan, borderWidth: 1, borderColor: COLORS.pasir, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14 },
   searchInput: { flex: 1, fontFamily: FONTS.teks, fontSize: 14.5, color: COLORS.tinta },
-  cats: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 },
-  cat: { alignItems: 'center', gap: 5, width: 70 },
-  catIcon: { width: 54, height: 54, borderRadius: 27, backgroundColor: COLORS.permukaan, borderWidth: 1.5, borderColor: COLORS.pasir, borderBottomWidth: 4, borderBottomColor: COLORS.pasir, alignItems: 'center', justifyContent: 'center' },
-  catIconOn: { backgroundColor: COLORS.marun, borderColor: COLORS.marun, borderBottomColor: COLORS.marunTua },
+  cats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
+  cat: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: 999, backgroundColor: COLORS.permukaan, borderWidth: 1.5, borderColor: COLORS.pasir, borderBottomWidth: 3 },
+  catOn: { backgroundColor: COLORS.marun, borderColor: COLORS.marun, borderBottomColor: COLORS.marunTua },
   mission: { height: 142, borderRadius: 22, overflow: 'hidden', marginBottom: 12, backgroundColor: COLORS.pasir },
+  // Gelap hanya di bagian bawah supaya gambar bangunannya tetap kelihatan
+  missionShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' },
   missionRibbon: { position: 'absolute', left: 10, top: 8 },
   missionInfo: { position: 'absolute', left: 14, right: 14, bottom: 12, flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
-  missionTitle: { fontFamily: FONTS.judul, fontSize: 23, lineHeight: 25, color: COLORS.kartu },
+  missionTitle: { fontFamily: FONTS.judul, fontSize: 23, lineHeight: 25, color: COLORS.kartu, textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
   nearby: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, paddingRight: 12, marginBottom: 10 },
 }));

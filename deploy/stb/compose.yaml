@@ -25,8 +25,15 @@ services:
     depends_on:
       core-service:
         condition: service_healthy
+    # STB lambat: beri waktu lebih supaya tidak keliru dianggap unhealthy.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8001/api/integrasi/live', timeout=10).status == 200 else 1)"]
+      interval: 30s
+      timeout: 15s
+      start_period: 60s
+      retries: 5
     mem_limit: 128m
-    cpus: 0.25
+    cpus: 0.5
     networks: [internal]
 
   gateway:
@@ -35,8 +42,9 @@ services:
     depends_on:
       core-service:
         condition: service_healthy
+      # Cukup "started": kalau integrasi bermasalah, API inti tetap jalan.
       integration-service:
-        condition: service_healthy
+        condition: service_started
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     mem_limit: 64m
