@@ -156,7 +156,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/LocationCatalog"
+                }
               }
             }
           },
@@ -219,7 +221,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogLocation"
+                }
               }
             }
           },
@@ -751,6 +755,124 @@
         ],
         "title": "AttemptIn"
       },
+      "CatalogLocation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "cityId": {
+            "type": "string",
+            "title": "Cityid"
+          },
+          "nameId": {
+            "type": "string",
+            "title": "Nameid"
+          },
+          "nameEn": {
+            "type": "string",
+            "title": "Nameen"
+          },
+          "descriptionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descriptionid",
+            "description": "Deskripsi singkat untuk katalog dalam bahasa Indonesia."
+          },
+          "descriptionEn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descriptionen",
+            "description": "Deskripsi singkat untuk katalog dalam bahasa Inggris."
+          },
+          "funFactId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funfactid",
+            "description": "Fakta unik terkurasi dalam bahasa Indonesia."
+          },
+          "funFactEn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funfacten",
+            "description": "Fakta unik terkurasi dalam bahasa Inggris."
+          },
+          "funFactSourceUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funfactsourceurl",
+            "description": "URL sumber fakta unik."
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "radiusM": {
+            "type": "integer",
+            "title": "Radiusm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "cityId",
+          "nameId",
+          "nameEn",
+          "descriptionId",
+          "descriptionEn",
+          "funFactId",
+          "funFactEn",
+          "funFactSourceUrl",
+          "address",
+          "category",
+          "latitude",
+          "longitude",
+          "radiusM"
+        ],
+        "title": "CatalogLocation"
+      },
       "CheckInIn": {
         "properties": {
           "missionId": {
@@ -835,6 +957,22 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LocationCatalog": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogLocation"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "LocationCatalog"
       },
       "LoginIn": {
         "properties": {

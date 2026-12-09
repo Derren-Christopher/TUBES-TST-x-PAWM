@@ -32,6 +32,176 @@ LOCATIONS = [
         # Radius 250 m (sama untuk semua titik) supaya check-in tetap mudah walau GPS kurang akurat.
         "latitude": -6.8924251, "longitude": 107.6099353, "is_published": 1, "radius_m": 250,
     },
+    # Destinasi katalog. Koordinat menyatakan posisi tempat, bukan titik check-in misi.
+    {
+        "id": "gedung-sate", "city_id": "bandung",
+        "name_id": "Gedung Sate", "name_en": "Gedung Sate",
+        "address": "Jl. Diponegoro No. 22, Bandung", "category": "history",
+        "latitude": -6.902459, "longitude": 107.61873, "is_published": 1, "radius_m": 250,
+    },
+    {
+        "id": "museum-geologi", "city_id": "bandung",
+        "name_id": "Museum Geologi", "name_en": "Geology Museum",
+        "address": "Jl. Diponegoro No. 57, Bandung", "category": "history",
+        "latitude": -6.90071, "longitude": 107.621496, "is_published": 1, "radius_m": 250,
+    },
+    {
+        "id": "museum-konferensi-asia-afrika", "city_id": "bandung",
+        "name_id": "Museum Konferensi Asia Afrika", "name_en": "Museum of the Asian-African Conference",
+        "address": "Jl. Asia Afrika No. 65, Bandung", "category": "history",
+        "latitude": -6.92107, "longitude": 107.60956, "is_published": 1, "radius_m": 250,
+    },
+    {
+        "id": "museum-sri-baduga", "city_id": "bandung",
+        "name_id": "Museum Sri Baduga", "name_en": "Sri Baduga Museum",
+        "address": "Jl. BKR No. 185, Bandung", "category": "history",
+        "latitude": -6.93752, "longitude": 107.60359, "is_published": 1, "radius_m": 250,
+    },
+    {
+        "id": "museum-pos-indonesia", "city_id": "bandung",
+        "name_id": "Museum Pos Indonesia", "name_en": "Indonesia Postal Museum",
+        "address": "Jl. Cilaki No. 73, Bandung", "category": "history",
+        "latitude": -6.902333, "longitude": 107.619972, "is_published": 1, "radius_m": 250,
+    },
+    {
+        "id": "museum-mandala-wangsit-siliwangi", "city_id": "bandung",
+        "name_id": "Museum Mandala Wangsit Siliwangi", "name_en": "Mandala Wangsit Siliwangi Museum",
+        "address": "Jl. Lembong No. 38, Bandung", "category": "history",
+        "latitude": -6.917722, "longitude": 107.611278, "is_published": 1, "radius_m": 250,
+    },
+    {
+        "id": "monumen-perjuangan-rakyat-jawa-barat", "city_id": "bandung",
+        "name_id": "Monumen Perjuangan Rakyat Jawa Barat", "name_en": "West Java People's Struggle Monument",
+        "address": "Jl. Dipati Ukur No. 48, Bandung", "category": "history",
+        "latitude": -6.893444, "longitude": 107.618556, "is_published": 1, "radius_m": 250,
+    },
+    {
+        "id": "saung-angklung-udjo", "city_id": "bandung",
+        "name_id": "Saung Angklung Udjo", "name_en": "Saung Angklung Udjo",
+        "address": "Jl. Padasuka No. 118, Bandung", "category": "culture",
+        "latitude": -6.89759, "longitude": 107.65466, "is_published": 1, "radius_m": 250,
+    },
+    {
+        "id": "museum-barli", "city_id": "bandung",
+        "name_id": "Museum Barli", "name_en": "Barli Museum",
+        "address": "Jl. Prof. Dr. Sutami No. 91, Bandung", "category": "culture",
+        "latitude": -6.878056, "longitude": 107.587222, "is_published": 1, "radius_m": 250,
+    },
+]
+
+CATALOG_DESCRIPTIONS = [
+    {
+        "location_id": "km-0",
+        "description_id": "Tugu kecil di Jalan Asia Afrika ini mengingatkan pengunjung bagaimana jaringan jalan "
+                          "awal abad ke-19 ikut membentuk perkembangan Bandung.",
+        "description_en": "This small marker on Jalan Asia Afrika recalls how the early 19th-century road network "
+                          "helped shape Bandung.",
+    },
+    {
+        "location_id": "gedung-merdeka",
+        "description_id": "Dahulu dikenal sebagai Gedung Concordia, bangunan di Jalan Asia Afrika ini kini "
+                          "menyimpan dokumentasi pertemuan bersejarah melalui museum di dalamnya.",
+        "description_en": "Once known as the Concordia building, this landmark on Jalan Asia Afrika now houses "
+                          "a museum that preserves records of a historic gathering.",
+    },
+    {
+        "location_id": "aula-barat-itb",
+        "description_id": "Atap Aula Barat terinspirasi dari bentuk tradisional Nusantara, sementara rangkanya "
+                          "menggunakan teknologi kayu berlapis yang modern pada masanya.",
+        "description_en": "The West Hall draws on traditional roofs from across the Indonesian archipelago, "
+                          "with a laminated-wood frame that was modern for its time.",
+    },
+    # Ringkasan dan fakta kurasi untuk sembilan destinasi sejarah dan seni budaya.
+    {
+        "location_id": "gedung-sate",
+        "description_id": "Landmark di Jalan Diponegoro yang mudah dikenali dari menara bertingkat di tengah fasadnya.",
+        "description_en": "A landmark on Jalan Diponegoro, recognizable by the tiered tower at the center of its facade.",
+        "fun_fact": {
+            "fact_id": "Menurut dokumentasi ISBI Bandung, enam butir pada ornamen puncaknya melambangkan enam juta gulden, biaya pembangunan tahap pertama.",
+            "fact_en": "ISBI Bandung documents that the six pieces on the rooftop ornament symbolize the six million guilders spent on the first phase of construction.",
+            "source_url": "https://fbm.isbi.ac.id/program-studi/karya-dosen/galeri-cbb-4/gedung-sate/",
+        },
+    },
+    {
+        "location_id": "museum-geologi",
+        "description_id": "Museum yang memperkenalkan sejarah bumi lewat koleksi batuan, mineral, dan fosil.",
+        "description_en": "A museum that tells the story of the Earth through rocks, minerals, and fossils.",
+        "fun_fact": {
+            "fact_id": "Saat Perang Dunia II, data penting dan koleksi geologi dipindahkan ke sebuah gedung di Jalan Braga agar lebih aman.",
+            "fact_en": "During World War II, important records and geological collections were moved to a building on Jalan Braga for safekeeping.",
+            "source_url": "https://fbm.isbi.ac.id/program-studi/karya-dosen/galeri-cbb-4/museum-geologi/",
+        },
+    },
+    {
+        "location_id": "museum-konferensi-asia-afrika",
+        "description_id": "Museum di kompleks Gedung Merdeka yang mendokumentasikan Konferensi Asia Afrika dan pertemuan para delegasinya.",
+        "description_en": "A museum in the Gedung Merdeka complex that documents the Asian-African Conference and its delegates.",
+        "fun_fact": {
+            "fact_id": "Museum ini diresmikan pada 1980, bertepatan dengan peringatan 25 tahun Konferensi Asia Afrika.",
+            "fact_en": "The museum was inaugurated in 1980 during the 25th-anniversary commemoration of the Asian-African Conference.",
+            "source_url": "https://mkaa.kemlu.go.id/halaman/Gedung-Merdeka",
+        },
+    },
+    {
+        "location_id": "museum-sri-baduga",
+        "description_id": "Museum negeri Jawa Barat yang memperkenalkan sejarah, alam, dan budaya masyarakat Jawa Barat.",
+        "description_en": "West Java's provincial museum explores the region's history, natural heritage, and culture.",
+        "fun_fact": {
+            "fact_id": "Rintisan museum ini pada 1974 memanfaatkan bangunan bekas kantor Kawedanan Tegallega.",
+            "fact_en": "When the museum project began in 1974, it made use of the former Tegallega district office.",
+            "source_url": "https://jagabudaya.jabarprov.go.id/museumsribaduga",
+        },
+    },
+    {
+        "location_id": "museum-pos-indonesia",
+        "description_id": "Museum sejarah komunikasi yang menampilkan prangko, surat, dan peralatan yang pernah digunakan dalam layanan pos.",
+        "description_en": "A museum of communication history with stamps, letters, and equipment used in postal services.",
+        "fun_fact": {
+            "fact_id": "Koleksinya mencakup alat cetak prangko dan timbangan paket, sehingga pengunjung bisa melihat cara prangko diproduksi dan kiriman ditimbang.",
+            "fact_en": "Its collection includes stamp-printing equipment and parcel scales, showing how stamps were made and packages weighed.",
+            "source_url": "https://repositori.kemendikdasmen.go.id/14144/1/Monografi%20museum%20jawa%20dan%20bali.pdf#page=72",
+        },
+    },
+    {
+        "location_id": "museum-mandala-wangsit-siliwangi",
+        "description_id": "Museum di Jalan Lembong yang menelusuri sejarah Divisi Siliwangi dan perjuangan di Jawa Barat.",
+        "description_en": "A museum on Jalan Lembong tracing the history of the Siliwangi Division and the independence struggle in West Java.",
+        "fun_fact": {
+            "fact_id": "Gedung ini awalnya dibangun sebagai tempat tinggal perwira Belanda. Setelah kemerdekaan, bangunan itu pernah menjadi markas Divisi Siliwangi.",
+            "fact_en": "Originally built to house Dutch officers, the building later served as Siliwangi Division headquarters after independence.",
+            "source_url": "https://repositori.kemendikdasmen.go.id/14163/1/Katalog%20Museum%20Indonesia%20Jilid%201.pdf#page=357",
+        },
+    },
+    {
+        "location_id": "monumen-perjuangan-rakyat-jawa-barat",
+        "description_id": "Monumen di Jalan Dipati Ukur yang mengenang perjuangan rakyat Jawa Barat dari masa kolonial hingga setelah kemerdekaan.",
+        "description_en": "A monument on Jalan Dipati Ukur commemorating the struggles of the people of West Java from the colonial era through the years after independence.",
+        "fun_fact": {
+            "fact_id": "Lima pilar setinggi 17 meter menyerupai bambu runcing. Tingginya merujuk pada tanggal proklamasi Indonesia.",
+            "fact_en": "Five 17-metre pillars evoke sharpened bamboo spears. Their height refers to the date of Indonesia's declaration of independence.",
+            "source_url": "https://museum.kemenbud.go.id/museum/profile/monumen%2Bperjuangan%2Brakyat%2Bjawa%2Bbarat",
+        },
+    },
+    {
+        "location_id": "saung-angklung-udjo",
+        "description_id": "Sanggar budaya Sunda di Padasuka yang memperkenalkan angklung melalui pertunjukan dan pembelajaran musik bambu.",
+        "description_en": "A Sundanese arts center in Padasuka introducing the angklung through performances and bamboo music education.",
+        "fun_fact": {
+            "fact_id": "Udjo Ngalagena dan Uum Sumiati mendirikan saung ini pada 1966 sebagai panggung seni sekaligus tempat belajar bagi anak-anak.",
+            "fact_en": "Udjo Ngalagena and Uum Sumiati founded the center in 1966 as both a performance space and a place for children to learn.",
+            "source_url": "https://mail.angklung-udjo.co.id/heritage/history",
+        },
+    },
+    {
+        "location_id": "museum-barli",
+        "description_id": "Museum seni yang berawal dari gagasan pelukis Barli Sasmitawinata dan menjadi ruang apresiasi seni rupa di Bandung.",
+        "description_en": "An art museum conceived by painter Barli Sasmitawinata as a space for appreciating visual art in Bandung.",
+        "fun_fact": {
+            "fact_id": "Sebelum dibuka untuk umum, Museum Barli adalah museum privat yang hanya memamerkan lukisan dan patung karya Barli.",
+            "fact_en": "Before it opened to the public, the museum was private and exhibited only Barli's paintings and sculptures.",
+            "source_url": "https://repositori.kemendikdasmen.go.id/14163/1/Katalog%20Museum%20Indonesia%20Jilid%201.pdf#page=333",
+        },
+    },
 ]
 
 STORIES = [

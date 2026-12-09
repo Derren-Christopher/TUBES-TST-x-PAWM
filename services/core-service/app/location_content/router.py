@@ -2,6 +2,7 @@
 import sqlite3
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, Field
 
 from ..common import Lang
 from ..db import get_db
@@ -12,7 +13,28 @@ from . import repo
 router = APIRouter(prefix="/locations", tags=["Konten Lokasi"])
 
 
-@router.get("", summary="Katalog titik terkurasi di satu kota")
+class CatalogLocation(BaseModel):
+    id: str
+    cityId: str
+    nameId: str
+    nameEn: str
+    descriptionId: str | None = Field(description="Deskripsi singkat untuk katalog dalam bahasa Indonesia.")
+    descriptionEn: str | None = Field(description="Deskripsi singkat untuk katalog dalam bahasa Inggris.")
+    funFactId: str | None = Field(description="Fakta unik terkurasi dalam bahasa Indonesia.")
+    funFactEn: str | None = Field(description="Fakta unik terkurasi dalam bahasa Inggris.")
+    funFactSourceUrl: str | None = Field(description="URL sumber fakta unik.")
+    address: str
+    category: str
+    latitude: float
+    longitude: float
+    radiusM: int
+
+
+class LocationCatalog(BaseModel):
+    items: list[CatalogLocation]
+
+
+@router.get("", response_model=LocationCatalog, summary="Katalog titik terkurasi di satu kota")
 def list_locations(
     city: str = Query("bandung", description="Slug kota"),
     _: CatalogCaller = Depends(catalog_caller),
@@ -21,7 +43,7 @@ def list_locations(
     return {"items": [repo.catalog_item(r) for r in repo.list_published(conn, city)]}
 
 
-@router.get("/{location_id}", summary="Detail satu titik")
+@router.get("/{location_id}", response_model=CatalogLocation, summary="Detail satu titik")
 def get_location(
     location_id: str,
     _: CatalogCaller = Depends(catalog_caller),

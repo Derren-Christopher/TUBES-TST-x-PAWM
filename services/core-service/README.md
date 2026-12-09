@@ -55,7 +55,7 @@ Base URL: `https://<nama-kelompok>.stei.site/api/v1` (K01: `.stei.fun`). Health 
 | --- | --- | --- |
 | `POST /auth/register` | Publik | Nama, email, password, konfirmasi → akun |
 | `POST /auth/login` | Publik | Email, password → token dan `expiresAt` |
-| `GET /locations?city=bandung` | Bearer / API key | Katalog titik (nama ID+EN, alamat, koordinat, radius) |
+| `GET /locations?city=bandung` | Bearer / API key | Katalog titik, termasuk deskripsi, fakta unik, dan URL sumber jika tersedia |
 | `GET /locations/{id}` | Bearer / API key | Detail satu titik |
 | `GET /locations/{id}/story?lang=id` | Bearer | Cerita titik yang sudah dituntaskan (tanpa kuis) |
 | `GET /missions?city=bandung&lang=id` | Bearer | Daftar misi inti + progres pengguna |

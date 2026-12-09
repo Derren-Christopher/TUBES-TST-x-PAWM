@@ -32,6 +32,13 @@ def seed(conn: sqlite3.Connection) -> None:
             row = {k: v for k, v in loc.items() if k != "radius_m"}
             _upsert(conn, "locations", row, ("id",))
             _upsert(conn, "geofences", {"location_id": loc["id"], "radius_m": loc["radius_m"]}, ("location_id",))
+        for entry in bandung.CATALOG_DESCRIPTIONS:
+            description = dict(entry)
+            fun_fact = description.pop("fun_fact", None)
+            _upsert(conn, "location_catalog_descriptions", description, ("location_id",))
+            if fun_fact is not None:
+                _upsert(conn, "location_catalog_fun_facts",
+                        {"location_id": entry["location_id"], **fun_fact}, ("location_id",))
         for s in bandung.STORIES:
             _upsert(conn, "stories", {"id": s["id"], "location_id": s["location_id"], "label": s["label"]}, ("id",))
             for lang, (title, body) in s["translations"].items():

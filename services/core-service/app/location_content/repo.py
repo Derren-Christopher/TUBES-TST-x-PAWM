@@ -5,9 +5,11 @@ from ..common import pick
 
 LOCATION_SELECT = """
 SELECT l.id, l.city_id, l.name_id, l.name_en, l.address, l.category, l.latitude, l.longitude,
-       g.radius_m
+       g.radius_m, d.description_id, d.description_en, f.fact_id, f.fact_en, f.source_url
 FROM locations l
 JOIN geofences g ON g.location_id = l.id
+LEFT JOIN location_catalog_descriptions d ON d.location_id = l.id
+LEFT JOIN location_catalog_fun_facts f ON f.location_id = l.id
 """
 
 
@@ -18,6 +20,11 @@ def catalog_item(row) -> dict:
         "cityId": row["city_id"],
         "nameId": row["name_id"],
         "nameEn": row["name_en"],
+        "descriptionId": row["description_id"],
+        "descriptionEn": row["description_en"],
+        "funFactId": row["fact_id"],
+        "funFactEn": row["fact_en"],
+        "funFactSourceUrl": row["source_url"],
         "address": row["address"],
         "category": row["category"],
         "latitude": row["latitude"],
