@@ -1,47 +1,56 @@
 // Komponen dasar LokaCerita (padanan komponen di papan Figma "Komponen LokaCerita")
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { haptic } from './motion';
 import { SvgXml } from 'react-native-svg';
 import { Feather } from '@expo/vector-icons';
-import { COLORS, glass } from '../theme/colors';
+import { COLORS, glass, themed, themedValue } from '../theme/colors';
 import { FONTS, TYPE } from '../theme/typography';
 import { kawungCornerXml, logoXml, sceneXml } from '../illustrations/art';
 
 // ---------- Tombol: gaya utama | emas | krem | garis ----------
-const BTN = {
+const BTN = themedValue(() => ({
   utama: { bg: COLORS.marun, fg: COLORS.kartu, shadow: COLORS.marunTua },
-  emas: { bg: COLORS.emas, fg: COLORS.tinta, shadow: COLORS.emasTua },
+  emas: { bg: COLORS.emas, fg: COLORS.gelap, shadow: COLORS.emasTua },
   krem: { bg: COLORS.kartu, fg: COLORS.marunTua, shadow: COLORS.pasir },
   garis: { bg: 'transparent', fg: COLORS.kartu, shadow: null },
-};
+}));
 
-export function Button({ title, onPress, variant = 'utama', icon, loading, disabled, style, compact }) {
+export function Button({ title, onPress, variant = 'utama', icon, loading, disabled, style, compact, quiet }) {
   const v = BTN[variant];
   const off = disabled || loading;
+  const scale = useRef(new Animated.Value(1)).current;
+  const to = (x) => Animated.spring(scale, { toValue: x, friction: 6, tension: 220, useNativeDriver: true }).start();
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={off}
-      accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.btn,
-        compact && styles.btnCompact,
-        { backgroundColor: v.bg, opacity: off ? 0.55 : 1 },
-        variant === 'garis' && styles.btnOutline,
-        v.shadow && { borderBottomWidth: pressed ? 1 : 4, borderBottomColor: v.shadow },
-        pressed && { transform: [{ translateY: 2 }] },
-        style,
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator color={v.fg} />
-      ) : (
-        <>
-          <Text style={[styles.btnText, { color: v.fg }, compact && { fontSize: 13 }]}>{title}</Text>
-          {icon ? <Feather name={icon} size={18} color={v.fg} /> : null}
-        </>
-      )}
-    </Pressable>
+    <Animated.View style={[{ transform: [{ scale }] }, style?.flex ? { flex: style.flex } : null, style?.alignSelf ? { alignSelf: style.alignSelf } : null]}>
+      <Pressable
+        onPress={(e) => { if (!quiet) haptic.tap(); onPress?.(e); }}
+        onPressIn={() => to(0.97)}
+        onPressOut={() => to(1)}
+        disabled={off}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !!off, busy: !!loading }}
+        style={({ pressed }) => [
+          styles.btn,
+          compact && styles.btnCompact,
+          { backgroundColor: v.bg, opacity: off ? 0.55 : 1 },
+          variant === 'garis' && styles.btnOutline,
+          v.shadow && { borderBottomWidth: pressed ? 1 : 4, borderBottomColor: v.shadow },
+          pressed && { transform: [{ translateY: 2 }] },
+          style,
+          style?.flex ? { flex: undefined } : null,
+        ]}
+      >
+        {loading ? (
+          <ActivityIndicator color={v.fg} />
+        ) : (
+          <>
+            <Text style={[styles.btnText, { color: v.fg }, compact && { fontSize: 13 }]}>{title}</Text>
+            {icon ? <Feather name={icon} size={18} color={v.fg} /> : null}
+          </>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -76,13 +85,13 @@ export function Input({ label, error, secure, style, ...props }) {
 }
 
 // ---------- Chip ----------
-const CHIP = {
-  krem: { bg: COLORS.kartu, fg: COLORS.marun, border: COLORS.pasir },
+const CHIP = themedValue(() => ({
+  krem: { bg: COLORS.permukaan, fg: COLORS.aksen, border: COLORS.pasir },
   fakta: { bg: COLORS.fakta, fg: COLORS.faktaTeks },
-  emas: { bg: COLORS.emas, fg: COLORS.tinta },
+  emas: { bg: COLORS.emas, fg: COLORS.gelap },
   marun: { bg: COLORS.marun, fg: COLORS.kartu },
   kaca: { bg: glass(0.16), fg: COLORS.kartu, border: glass(0.3) },
-};
+}));
 export function Chip({ label, variant = 'krem', style }) {
   const c = CHIP[variant];
   return (
@@ -102,7 +111,7 @@ export function Ribbon({ label, variant = 'marun', large }) {
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', alignSelf: 'center' }}>
       <SvgXml xml={`<svg viewBox="0 0 14 34"><polygon points="0,6 14,6 14,34 0,34 5.6,20" fill="${tail}"/></svg>`} width={14} height={h + 6} style={{ marginRight: -2 }} />
       <View style={[styles.ribbon, { height: h, backgroundColor: body, borderBottomColor: tail, paddingHorizontal: large ? 22 : 16 }]}>
-        <Text style={[TYPE.pita, { color: gold ? COLORS.tinta : COLORS.kartu, fontSize: large ? 15 : 11 }]}>{label}</Text>
+        <Text style={[TYPE.pita, { color: gold ? COLORS.gelap : COLORS.kartu, fontSize: large ? 15 : 11 }]}>{label}</Text>
       </View>
       <SvgXml xml={`<svg viewBox="0 0 14 34"><polygon points="0,6 14,6 8.4,20 14,34 0,34" fill="${tail}"/></svg>`} width={14} height={h + 6} style={{ marginLeft: -2 }} />
     </View>
@@ -129,7 +138,7 @@ export function Thumb({ id, size = 58, radius = 16, round }) {
 
 // ---------- Latar kertas dengan motif kawung di sudut ----------
 export function PaperBackground({ dark, corners = true }) {
-  const color = dark ? COLORS.emas : COLORS.marun;
+  const color = dark ? COLORS.emas : COLORS.kawung;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: dark ? COLORS.marunTua : COLORS.kertas }]}>
       {corners ? (
@@ -147,7 +156,7 @@ export function CircleButton({ icon, onPress, size = 40, variant = 'krem', label
   const dark = variant === 'kaca';
   return (
     <Pressable
-      onPress={onPress}
+      onPress={(e) => { haptic.tap(); onPress?.(e); }}
       accessibilityLabel={label || icon}
       style={({ pressed }) => [
         styles.circle,
@@ -156,7 +165,7 @@ export function CircleButton({ icon, onPress, size = 40, variant = 'krem', label
           ? { backgroundColor: glass(0.12), borderColor: glass(0.2) }
           : variant === 'marun'
             ? { backgroundColor: COLORS.marun, borderColor: COLORS.marun, borderBottomWidth: 3, borderBottomColor: COLORS.marunTua }
-            : { backgroundColor: COLORS.kartu, borderColor: COLORS.pasir, borderBottomWidth: 3 },
+            : { backgroundColor: COLORS.permukaan, borderColor: COLORS.pasir, borderBottomWidth: 3 },
         pressed && { opacity: 0.8 },
       ]}
     >
@@ -174,17 +183,20 @@ export function Card({ children, style }) {
 export function LoadingView({ dark }) {
   return (
     <View style={styles.center}>
-      <ActivityIndicator size="large" color={dark ? COLORS.emas : COLORS.marun} />
+      <ActivityIndicator size="large" color={dark ? COLORS.emas : COLORS.aksen} />
     </View>
   );
 }
 
 export function ErrorView({ message, onRetry, dark }) {
+  // Si Loka sedih menggantikan ikon awan (require di sini supaya tidak terjadi impor melingkar)
+  const { Mascot } = require('./Mascot');
   return (
     <View style={styles.center}>
-      <Feather name="cloud-off" size={34} color={dark ? COLORS.emas : COLORS.marun} />
-      <Text style={[TYPE.teks, { textAlign: 'center', marginVertical: 12, color: dark ? COLORS.kartu : COLORS.tinta }]}>{message}</Text>
-      {onRetry ? <Button title="Coba lagi" onPress={onRetry} variant={dark ? 'krem' : 'utama'} style={{ alignSelf: 'stretch' }} /> : null}
+      <Mascot mood="sedih" size={96} />
+      <Text style={[TYPE.judul, { textAlign: 'center', marginTop: 8, color: dark ? COLORS.kartu : COLORS.judul }]}>Waduh, ada kendala</Text>
+      <Text style={[TYPE.teks, { textAlign: 'center', marginTop: 4, marginBottom: 12, color: dark ? COLORS.kartu : COLORS.abu }]}>{message}</Text>
+      {onRetry ? <Button title="Coba lagi" icon="refresh-cw" onPress={onRetry} variant={dark ? 'krem' : 'utama'} style={{ alignSelf: 'stretch' }} /> : null}
     </View>
   );
 }
@@ -195,7 +207,7 @@ export function SectionHead({ title, action, onAction }) {
       <Text style={TYPE.judulKecil}>{title}</Text>
       {action ? (
         <Pressable onPress={onAction} hitSlop={8}>
-          <Text style={[TYPE.label, { color: COLORS.marun }]}>{action}</Text>
+          <Text style={[TYPE.label, { color: COLORS.aksen }]}>{action}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -204,19 +216,23 @@ export function SectionHead({ title, action, onAction }) {
 
 export function ProgressBar({ value, total, dark, height = 5 }) {
   const pct = total > 0 ? Math.min(1, value / total) : 0;
+  const w = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(w, { toValue: pct, duration: 700, delay: 150, useNativeDriver: false }).start();
+  }, [pct, w]);
   return (
     <View style={{ height, borderRadius: 9, backgroundColor: dark ? glass(0.3) : COLORS.pasir, overflow: 'hidden' }}>
-      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: 9, backgroundColor: dark ? COLORS.emas : COLORS.marun }} />
+      <Animated.View style={{ width: w.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }), height: '100%', borderRadius: 9, backgroundColor: dark ? COLORS.emas : COLORS.marun }} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   btn: { minHeight: 46, borderRadius: 999, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   btnCompact: { minHeight: 36, paddingHorizontal: 14 },
   btnOutline: { borderWidth: 1.5, borderColor: glass(0.6) },
   btnText: { fontFamily: FONTS.teksTebal, fontSize: 14.5 },
-  input: { minHeight: 44, borderRadius: 14, backgroundColor: COLORS.kartu, borderWidth: 1, borderColor: COLORS.pasir, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center' },
+  input: { minHeight: 44, borderRadius: 14, backgroundColor: COLORS.permukaan, borderWidth: 1, borderColor: COLORS.pasir, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center' },
   inputError: { borderColor: COLORS.eror, borderWidth: 1.5 },
   inputText: { flex: 1, fontFamily: FONTS.teks, fontSize: 14.5, color: COLORS.tinta, paddingVertical: 10 },
   errRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 },
@@ -224,7 +240,7 @@ const styles = StyleSheet.create({
   chipText: { fontFamily: FONTS.teksTebal, fontSize: 11 },
   ribbon: { justifyContent: 'center', borderBottomWidth: 3, zIndex: 1 },
   circle: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-  card: { backgroundColor: 'rgba(250,244,232,0.92)', borderRadius: 18, borderWidth: 1, borderColor: COLORS.pasir, borderBottomWidth: 3, padding: 12 },
+  card: { backgroundColor: COLORS.kartuKaca, borderRadius: 18, borderWidth: 1, borderColor: COLORS.pasir, borderBottomWidth: 3, padding: 12 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 8 },
-});
+}));

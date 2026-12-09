@@ -1,29 +1,59 @@
 // Peta misi: peta OpenStreetMap (Leaflet) + lokasi GPS HP + check-in ke backend (geofence dihitung server)
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Linking, PanResponder, Platform, StyleSheet, Text, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import { Button, Card, Chip, CircleButton, ErrorView, LoadingView, PaperBackground, ProgressBar, Thumb } from '../components/ui';
+import { Button, Card, Chip, CircleButton, ErrorView, PaperBackground, ProgressBar, Thumb } from '../components/ui';
 import LeafletMap from '../components/LeafletMap';
+import { Pulse, Skeleton, haptic } from '../components/motion';
+import { useToast } from '../components/feedback';
 import * as Api from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { checkInErrorMessage, distanceM, formatDistance } from '../utils/geo';
-import { COLORS } from '../theme/colors';
+import { COLORS, themed } from '../theme/colors';
 import { FONTS, TYPE } from '../theme/typography';
 
 export default function MissionMapScreen({ route, navigation }) {
   const { missionId } = route.params;
   const { lang } = useAuth();
+  const toast = useToast();
   const insets = useSafeAreaInsets();
   const mapRef = useRef(null);
   const [mission, setMission] = useState(null);
   const [error, setError] = useState(null);
   const [perm, setPerm] = useState('checking'); // checking | granted | denied
   const [pos, setPos] = useState(null);
+  const [mocked, setMocked] = useState(false);
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState(null);
+  const wasInside = useRef(false);
+
+  // ---------- panel bawah yang bisa ditarik ----------
+  const [sheetH, setSheetH] = useState(0);
+  const [peekH, setPeekH] = useState(0);
+  const drag = useRef(new Animated.Value(0)).current;
+  const collapsed = useRef(false);
+  const maxDown = Math.max(0, sheetH - peekH);
+  const snap = useCallback((down) => {
+    collapsed.current = down;
+    Animated.spring(drag, { toValue: down ? maxDown : 0, friction: 9, tension: 80, useNativeDriver: true }).start();
+  }, [drag, maxDown]);
+  const pan = useRef(null);
+  pan.current = PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 6,
+    onPanResponderMove: (_, g) => {
+      const base = collapsed.current ? maxDown : 0;
+      drag.setValue(Math.min(maxDown, Math.max(0, base + g.dy)));
+    },
+    onPanResponderRelease: (_, g) => {
+      const base = collapsed.current ? maxDown : 0;
+      const y = base + g.dy;
+      snap(g.vy > 0.4 || (g.vy > -0.4 && y > maxDown / 2));
+      haptic.select();
+    },
+  });
 
   const load = useCallback(async () => {
     try {
@@ -45,7 +75,7 @@ export default function MissionMapScreen({ route, navigation }) {
       if (!granted) return;
       sub = await Location.watchPositionAsync(
         { accuracy: Location.Accuracy.High, distanceInterval: 3, timeInterval: 3000 },
-        (p) => setPos(p.coords),
+        (p) => { setPos(p.coords); setMocked(!!p.mocked); },
       );
     })();
     return () => sub?.remove();
@@ -56,6 +86,16 @@ export default function MissionMapScreen({ route, navigation }) {
   const target = active?.location;
   const dist = pos && target ? distanceM(pos, target) : null;
   const inside = dist != null && target && dist <= target.radiusM;
+
+  // Beri tahu saat pertama kali masuk area titik
+  useEffect(() => {
+    if (inside && !wasInside.current) {
+      haptic.success();
+      toast.show(`Kamu sudah sampai di ${target.name}! Tekan Check-in untuk membuka ceritanya.`, 'success', 4000);
+      if (collapsed.current) snap(false);
+    }
+    wasInside.current = !!inside;
+  }, [inside, target, toast, snap]);
 
   // Arahkan peta agar semua titik (dan posisi HP) terlihat
   const fitAll = useCallback(() => mapRef.current?.fitAll(), []);
@@ -74,8 +114,10 @@ export default function MissionMapScreen({ route, navigation }) {
         lat: fresh.coords.latitude,
         lng: fresh.coords.longitude,
       });
+      haptic.success();
       navigation.navigate('Story', { checkInId: res.checkInId, missionId, locationId: active.location.id });
     } catch (e) {
+      haptic.error();
       setMessage(checkInErrorMessage(e));
     } finally {
       setChecking(false);
@@ -83,10 +125,34 @@ export default function MissionMapScreen({ route, navigation }) {
   };
 
   if (error && !mission) return <View style={{ flex: 1 }}><PaperBackground /><ErrorView message={error} onRetry={load} /></View>;
-  if (!mission) return <View style={{ flex: 1 }}><PaperBackground /><LoadingView /></View>;
+  if (!mission) {
+    return (
+      <View style={{ flex: 1, backgroundColor: COLORS.kertasTua }}>
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + 18, gap: 10 }]}>
+          <Skeleton width={70} height={20} radius={999} />
+          <Skeleton width="60%" height={24} />
+          <Skeleton height={46} radius={999} />
+          <Skeleton height={74} radius={18} />
+        </View>
+      </View>
+    );
+  }
+
+  const button = perm === 'denied' ? (
+    <Button title="Buka pengaturan lokasi" icon="settings" onPress={() => Linking.openSettings()} style={{ marginTop: 12 }} />
+  ) : (
+    <Button
+      title={inside ? 'Check-in di sini' : 'Coba check-in'}
+      icon="map-pin"
+      onPress={doCheckIn}
+      loading={checking}
+      disabled={perm !== 'granted'}
+      style={{ marginTop: 12 }}
+    />
+  );
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#EFE0C4' }}>
+    <View style={{ flex: 1, backgroundColor: COLORS.kertasTua }}>
       <LeafletMap
         ref={mapRef}
         style={StyleSheet.absoluteFill}
@@ -98,7 +164,7 @@ export default function MissionMapScreen({ route, navigation }) {
 
       <View style={[styles.top, { top: insets.top + 8 }]}>
         <CircleButton icon="arrow-left" onPress={() => navigation.goBack()} label="Kembali" />
-        <View style={styles.distPill}>
+        <View style={[styles.distPill, inside && { backgroundColor: COLORS.zaitun, borderBottomColor: '#3A4320' }]}>
           <Text style={styles.distText}>
             {perm === 'denied' ? 'Izin lokasi belum diberikan'
               : !target ? 'Semua titik selesai'
@@ -109,49 +175,45 @@ export default function MissionMapScreen({ route, navigation }) {
         <CircleButton icon="maximize" onPress={fitAll} label="Lihat semua titik" />
       </View>
 
-      <View style={[styles.sheet, { paddingBottom: insets.bottom + 18 }]}>
-        <View style={styles.handle} />
-        <View style={styles.sheetHead}>
-          <View style={{ flex: 1 }}>
-            <Chip label={mission.kind === 'core' ? 'Misi inti' : 'Misi rahasia'} variant="marun" />
-            <Text style={[TYPE.judul, { fontSize: 24, marginTop: 4 }]}>{mission.title}</Text>
-          </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={TYPE.kecil}>Progres</Text>
-            <Text style={TYPE.teksTebal}>{mission.completedSteps} / {mission.totalSteps} titik</Text>
+      <Animated.View
+        onLayout={(e) => setSheetH(e.nativeEvent.layout.height)}
+        style={[styles.sheet, { paddingBottom: insets.bottom + 18, transform: [{ translateY: drag }] }]}
+      >
+        <View {...pan.current.panHandlers} style={{ paddingTop: 10 }}>
+          <View style={styles.handle} />
+          <View style={styles.sheetHead}>
+            <View style={{ flex: 1 }}>
+              <Chip label={mission.kind === 'core' ? 'Misi inti' : 'Misi rahasia'} variant="marun" />
+              <Text style={[TYPE.judul, { fontSize: 24, marginTop: 4 }]}>{mission.title}</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={TYPE.kecil}>Progres</Text>
+              <Text style={TYPE.teksTebal}>{mission.completedSteps} / {mission.totalSteps} titik</Text>
+            </View>
           </View>
         </View>
-        <View style={{ marginVertical: 10 }}><ProgressBar value={mission.completedSteps} total={mission.totalSteps} /></View>
 
         {target ? (
           <>
-            <Card style={styles.activeCard}>
-              <Thumb id={target.id} />
-              <View style={{ flex: 1 }}>
-                <Text style={[TYPE.label, { color: COLORS.marun }]}>Titik aktif · {active.position}</Text>
-                <Text style={TYPE.teksTebal}>{target.name}</Text>
-                <Text style={TYPE.kecil}>{dist != null ? `${formatDistance(dist)} · ` : ''}radius {target.radiusM} m</Text>
-              </View>
-            </Card>
+            {inside ? <Pulse>{button}</Pulse> : button}
             {message ? (
               <View style={styles.msg}>
                 <Feather name="alert-circle" size={15} color={COLORS.eror} />
                 <Text style={[TYPE.kecil, { color: COLORS.eror, flex: 1 }]}>{message}</Text>
               </View>
             ) : null}
-            {perm === 'denied' ? (
-              <Button title="Buka pengaturan lokasi" icon="settings" onPress={() => Linking.openSettings()} style={{ marginTop: 12 }} />
-            ) : (
-              <Button
-                title={inside ? 'Check-in di sini' : 'Coba check-in'}
-                icon="map-pin"
-                onPress={doCheckIn}
-                loading={checking}
-                disabled={perm !== 'granted'}
-                style={{ marginTop: 12 }}
-              />
-            )}
-            {Platform.OS === 'android' && pos?.mocked ? (
+            {/* Batas bagian yang tetap terlihat saat panel diturunkan */}
+            <View onLayout={(e) => setPeekH(e.nativeEvent.layout.y + insets.bottom + 18)} />
+            <View style={{ marginVertical: 12 }}><ProgressBar value={mission.completedSteps} total={mission.totalSteps} /></View>
+            <Card style={styles.activeCard}>
+              <Thumb id={target.id} />
+              <View style={{ flex: 1 }}>
+                <Text style={[TYPE.label, { color: COLORS.aksen }]}>Titik aktif · {active.position}</Text>
+                <Text style={TYPE.teksTebal}>{target.name}</Text>
+                <Text style={TYPE.kecil}>{dist != null ? `${formatDistance(dist)} · ` : ''}radius {target.radiusM} m</Text>
+              </View>
+            </Card>
+            {Platform.OS === 'android' && mocked ? (
               <Text style={[TYPE.kecil, { marginTop: 6, textAlign: 'center' }]}>Lokasi tiruan terdeteksi (mode uji coba).</Text>
             ) : null}
           </>
@@ -159,20 +221,21 @@ export default function MissionMapScreen({ route, navigation }) {
           <View style={{ alignItems: 'center', paddingVertical: 8 }}>
             <Text style={[TYPE.teksTebal, { color: COLORS.zaitun }]}>Misi ini sudah tuntas. Stempelnya ada di paspor.</Text>
             <Button title="Buka paspor" variant="emas" onPress={() => navigation.getParent()?.navigate('Paspor')} style={{ marginTop: 12, alignSelf: 'stretch' }} />
+            <View onLayout={(e) => setPeekH(e.nativeEvent.layout.y + insets.bottom + 18)} />
           </View>
         )}
-      </View>
+      </Animated.View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   top: { position: 'absolute', left: 18, right: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   distPill: { backgroundColor: COLORS.marunTua, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 3, borderBottomColor: '#2A080D', maxWidth: '62%' },
   distText: { fontFamily: FONTS.teksTebal, fontSize: 12.5, color: COLORS.kartu, textAlign: 'center' },
   sheet: {
     position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: COLORS.kertas, borderTopLeftRadius: 26, borderTopRightRadius: 26,
-    paddingHorizontal: 18, paddingTop: 10, shadowColor: COLORS.marunTua, shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 16,
+    paddingHorizontal: 18, shadowColor: COLORS.marunTua, shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: -6 }, elevation: 16,
   },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 9, backgroundColor: COLORS.pasir, marginBottom: 10 },
   sheetHead: { flexDirection: 'row', alignItems: 'flex-end' },
@@ -183,4 +246,4 @@ const styles = StyleSheet.create({
   pinActive: { backgroundColor: COLORS.marun, borderColor: COLORS.kartu },
   pinDone: { backgroundColor: COLORS.emas, borderColor: COLORS.kartu },
   pinNum: { fontFamily: FONTS.judul, fontSize: 18, color: COLORS.kartu },
-});
+}));

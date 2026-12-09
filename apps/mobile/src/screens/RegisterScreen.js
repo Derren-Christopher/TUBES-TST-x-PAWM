@@ -3,9 +3,11 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { SvgXml } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, CircleButton, Input, PaperBackground } from '../components/ui';
+import { useToast } from '../components/feedback';
+import { haptic } from '../components/motion';
 import { useAuth } from '../context/AuthContext';
 import { megaL } from '../illustrations/art';
-import { COLORS } from '../theme/colors';
+import { COLORS, themed } from '../theme/colors';
 import { FONTS, TYPE } from '../theme/typography';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,6 +25,7 @@ function validate(f) {
 export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
   const insets = useSafeAreaInsets();
+  const toast = useToast();
   const [form, setForm] = useState({ name: '', email: '', password: '', passwordConfirm: '' });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState(false);
@@ -44,7 +47,10 @@ export default function RegisterScreen({ navigation }) {
     setLoading(true);
     try {
       await register(form);
+      haptic.success();
+      toast.show('Akun jadi! Selamat menjelajah Bandung.', 'gold');
     } catch (err) {
+      haptic.error();
       if (err.fields && Object.keys(err.fields).length) setErrors(err.fields);
       else setFormError(err.message);
     } finally {
@@ -74,7 +80,7 @@ export default function RegisterScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   link: { ...TYPE.kecil, fontSize: 13, textAlign: 'center' },
-  linkStrong: { fontFamily: FONTS.teksTebal, color: COLORS.marun, textDecorationLine: 'underline' },
-});
+  linkStrong: { fontFamily: FONTS.teksTebal, color: COLORS.aksen, textDecorationLine: 'underline' },
+}));

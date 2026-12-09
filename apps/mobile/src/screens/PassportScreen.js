@@ -1,14 +1,16 @@
 import { useCallback, useState } from 'react';
-import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import { Button, Card, Chip, ErrorView, LoadingView, PaperBackground, ProgressBar, Ribbon, Thumb } from '../components/ui';
+import { MascotState } from '../components/Mascot';
+import { Button, Card, CircleButton, Chip, ErrorView, LoadingView, PaperBackground, ProgressBar, Ribbon, Thumb } from '../components/ui';
 import * as Api from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { petalRing } from '../illustrations/art';
-import { COLORS } from '../theme/colors';
+import { FadeIn, Skeleton } from '../components/motion';
+import { COLORS, themed } from '../theme/colors';
 import { FONTS, TYPE } from '../theme/typography';
 
 const TIER = { none: 'Belum ada tier', gold: 'Stempel emas', special: 'Stempel istimewa' };
@@ -52,7 +54,15 @@ export default function PassportScreen() {
     }
   };
 
-  if (!data && !error) return <View style={{ flex: 1 }}><PaperBackground /><LoadingView /></View>;
+  if (!data && !error) return (
+    <View style={{ flex: 1 }}><PaperBackground />
+      <View style={{ paddingTop: insets.top + 30, paddingHorizontal: 18, gap: 14, alignItems: 'center' }}>
+        <Skeleton width={96} height={96} radius={48} /><Skeleton width="55%" height={26} /><Skeleton height={12} radius={999} />
+        <View style={{ flexDirection: 'row', gap: 12, alignSelf: 'stretch' }}>{[0, 1, 2].map((k) => <Skeleton key={k} height={84} radius={16} style={{ flex: 1 }} />)}</View>
+        <Skeleton height={120} radius={18} />
+      </View>
+    </View>
+  );
   if (!data) return <View style={{ flex: 1 }}><PaperBackground /><ErrorView message={error} onRetry={load} /></View>;
 
   const { progress } = data;
@@ -61,9 +71,14 @@ export default function PassportScreen() {
       <PaperBackground />
       <ScrollView
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: 110 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
+        refreshControl={<RefreshControl refreshing={refreshing} tintColor={COLORS.aksen} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
       >
-        <Text style={[TYPE.judulBesar, { marginTop: 6 }]}>Paspor</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
+          <Text style={TYPE.judulBesar}>Paspor</Text>
+          <CircleButton icon="share-2" label="Bagikan paspor" onPress={() => Share.share({
+            message: `Paspor LokaCerita-ku: ${data.stamps.length} stempel di ${data.cityName} (tier ${TIER[data.tier] || data.tier}). ${data.stamps.map((st) => st.locationName || st.name).filter(Boolean).join(', ')}`,
+          }).catch(() => {})} />
+        </View>
         <Text style={[TYPE.subjudul, { marginBottom: 12 }]}>Koleksi perjalananmu di {data.cityName}.</Text>
 
         <View style={styles.passport}>
@@ -91,13 +106,12 @@ export default function PassportScreen() {
 
         <View style={styles.head}>
           <View style={{ marginLeft: 12 }}><Ribbon label="STEMPEL LOKASI" /></View>
-          <Text style={[TYPE.label, { color: COLORS.marun }]}>Ketuk untuk baca lagi</Text>
+          <Text style={[TYPE.label, { color: COLORS.aksen }]}>Ketuk untuk baca lagi</Text>
         </View>
 
         {data.stamps.length === 0 ? (
-          <Card style={{ alignItems: 'center', paddingVertical: 20 }}>
-            <Feather name="map" size={26} color={COLORS.marun} />
-            <Text style={[TYPE.teks, { textAlign: 'center', marginTop: 8 }]}>Belum ada stempel. Datangi titik misi dan selesaikan kuisnya untuk mendapatkan stempel pertamamu.</Text>
+          <Card style={{ paddingVertical: 4 }}>
+            <MascotState mood="lambai" title="Paspormu masih kosong" text="Datangi titik misi dan selesaikan kuisnya. Stempel pertamamu akan muncul di sini!" />
           </Card>
         ) : (
           <View style={styles.grid}>
@@ -130,7 +144,7 @@ export default function PassportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   passport: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.marun, borderRadius: 20, padding: 18, gap: 8 },
   passportBorder: { position: 'absolute', top: 7, left: 7, right: 7, bottom: 7, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(224,178,92,0.8)' },
   passportLabel: { fontFamily: FONTS.logo, fontSize: 10.5, letterSpacing: 2.3, color: COLORS.kartu },
@@ -140,4 +154,4 @@ const styles = StyleSheet.create({
   stamp: { width: '31%', alignItems: 'center', marginBottom: 8 },
   modalBg: { flex: 1, backgroundColor: 'rgba(30,12,8,0.5)', justifyContent: 'flex-end' },
   modal: { backgroundColor: COLORS.kertas, borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 18 },
-});
+}));

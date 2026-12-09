@@ -5,7 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Ribbon, Thumb } from '../components/ui';
 import { GlowBox, LinearGradientBox } from '../components/Gradient';
 import { fringeXml, gununganXml, megaL, stampXml, wayangXml } from '../illustrations/art';
-import { COLORS, glass } from '../theme/colors';
+import { FadeIn, Pop, haptic } from '../components/motion';
+import { Mascot } from '../components/Mascot';
+import { COLORS, glass, themed } from '../theme/colors';
 import { FONTS, TYPE } from '../theme/typography';
 
 export default function QuizResultScreen({ route, navigation }) {
@@ -31,14 +33,19 @@ export default function QuizResultScreen({ route, navigation }) {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 50, paddingHorizontal: 18, paddingBottom: insets.bottom + 150, alignItems: 'center' }}>
+        <View>
         {passed ? (
-          <SvgXml xml={stampXml(locationName, locationId)} width={150} height={150} />
+          <Pop delay={250} onShown={() => haptic.success()}><SvgXml xml={stampXml(locationName, locationId)} width={150} height={150} /></Pop>
         ) : (
-          <View style={styles.failBadge}><Text style={styles.failText}>{result.scorePercent}%</Text></View>
+          <Pop delay={150}><View style={styles.failBadge}><Text style={styles.failText}>{result.scorePercent}%</Text></View></Pop>
         )}
-        <View style={{ marginTop: 10 }}>
-          <Ribbon label={passed ? 'KUIS LULUS' : 'BELUM LULUS'} variant={passed ? 'emas' : 'marun'} large />
+          <FadeIn delay={700} style={{ position: 'absolute', left: -84, bottom: -14 }}>
+            <Mascot mood={passed ? 'sorak' : 'sedih'} size={72} />
+          </FadeIn>
         </View>
+        <FadeIn delay={450} style={{ marginTop: 10 }}>
+          <Ribbon label={passed ? 'KUIS LULUS' : 'BELUM LULUS'} variant={passed ? 'emas' : 'marun'} large />
+        </FadeIn>
         <Text style={styles.lead}>
           {passed
             ? `Stempel ${locationName} tersimpan di paspormu.`
@@ -100,7 +107,7 @@ function Stat({ value, label, gold }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   lead: { ...TYPE.teks, color: glass(0.8), textAlign: 'center', marginTop: 12, marginBottom: 14 },
   stats: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 6, borderRadius: 18, backgroundColor: glass(0.1), borderWidth: 1, borderColor: glass(0.2) },
   divider: { width: 1, height: 40, backgroundColor: glass(0.2) },
@@ -109,4 +116,4 @@ const styles = StyleSheet.create({
   failBadge: { width: 130, height: 130, borderRadius: 65, borderWidth: 6, borderColor: COLORS.marun, backgroundColor: COLORS.kartu, alignItems: 'center', justifyContent: 'center' },
   failText: { fontFamily: FONTS.judul, fontSize: 40, color: COLORS.marun },
   bottom: { position: 'absolute', left: 18, right: 18, bottom: 0 },
-});
+}));

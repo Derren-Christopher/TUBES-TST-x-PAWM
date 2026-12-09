@@ -9,8 +9,10 @@ import { LinearGradientBox } from '../components/Gradient';
 import * as Api from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { sealXml } from '../illustrations/art';
+import { FadeIn, Skeleton } from '../components/motion';
+import { TrailsCard, TransitCard } from '../components/PartnerCards';
 import { CATEGORY_LABEL } from '../utils/rank';
-import { COLORS } from '../theme/colors';
+import { COLORS, themed } from '../theme/colors';
 import { TYPE } from '../theme/typography';
 
 export default function StoryScreen({ route, navigation }) {
@@ -41,7 +43,12 @@ export default function StoryScreen({ route, navigation }) {
   }, [locationId]);
 
   if (error) return <View style={{ flex: 1 }}><PaperBackground /><ErrorView message={error} onRetry={() => navigation.goBack()} /></View>;
-  if (!mat) return <View style={{ flex: 1 }}><PaperBackground /><LoadingView /></View>;
+  if (!mat) return (
+    <View style={{ flex: 1 }}><PaperBackground />
+      <Skeleton height={300} radius={0} />
+      <View style={{ padding: 18, gap: 12 }}><Skeleton width={90} height={22} radius={999} /><Skeleton width="75%" height={30} /><Skeleton height={14} /><Skeleton height={14} /><Skeleton width="80%" height={14} /></View>
+    </View>
+  );
 
   const story = mat.story;
   return (
@@ -50,7 +57,7 @@ export default function StoryScreen({ route, navigation }) {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 90 }}>
         <View style={{ height: 262 }}>
           <Scene id={mat.location.id} width={width} height={262} />
-          <LinearGradientBox from="rgba(242,231,211,0)" to={COLORS.kertas} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 100 }} />
+          <LinearGradientBox from={COLORS.kertasNol} to={COLORS.kertas} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 100 }} />
           <View style={[styles.top, { top: insets.top + 8 }]}>
             <CircleButton icon="arrow-left" onPress={() => navigation.goBack()} label="Kembali" />
           </View>
@@ -76,7 +83,7 @@ export default function StoryScreen({ route, navigation }) {
                 <View style={styles.sources}>
                   {story.sources.map((s) => (
                     <Pressable key={s.citation} disabled={!s.url} onPress={() => s.url && Linking.openURL(s.url)} style={{ flexDirection: 'row', gap: 8 }}>
-                      <Feather name="external-link" size={15} color={COLORS.marun} />
+                      <Feather name="external-link" size={15} color={COLORS.aksen} />
                       <Text style={[TYPE.kecil, { flex: 1, color: COLORS.tinta }]}>Rujukan: <Text style={{ fontFamily: TYPE.label.fontFamily }}>{s.citation}</Text></Text>
                     </Pressable>
                   ))}
@@ -87,26 +94,9 @@ export default function StoryScreen({ route, navigation }) {
             <SvgXml xml={sealXml} width={46} height={46} style={styles.seal} />
           </View>
 
-          {/* Integrasi: TransitKu */}
-          {transit ? (
-            <Card style={{ marginTop: 18 }}>
-              <Text style={[TYPE.label, { color: COLORS.marun }]}>Cara ke sini · dari TransitKu</Text>
-              {(transit.items || transit.routes || []).slice(0, 3).map((r, i) => (
-                <Text key={i} style={[TYPE.teks, { marginTop: 4 }]}>• {r.name || r.title || r.summary || JSON.stringify(r)}</Text>
-              ))}
-              {!(transit.items || transit.routes)?.length && transit.summary ? <Text style={TYPE.teks}>{transit.summary}</Text> : null}
-            </Card>
-          ) : null}
-
-          {/* Integrasi: JejakBandung */}
-          {trails ? (
-            <Card style={{ marginTop: 12 }}>
-              <Text style={[TYPE.label, { color: COLORS.marun }]}>Jejak terkait · dari JejakBandung</Text>
-              {(trails.items || []).slice(0, 3).map((t, i) => (
-                <Text key={i} style={[TYPE.teks, { marginTop: 4 }]}>• {t.name || t.title || JSON.stringify(t)}</Text>
-              ))}
-            </Card>
-          ) : null}
+          {/* Integrasi kelompok lain (lewat integration-service) */}
+          <TransitCard data={transit} />
+          <TrailsCard data={trails} />
         </View>
       </ScrollView>
 
@@ -118,12 +108,12 @@ export default function StoryScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   top: { position: 'absolute', left: 18, right: 18, flexDirection: 'row', justifyContent: 'space-between' },
   scrollWrap: { marginTop: 26, marginHorizontal: 4 },
-  scroll: { backgroundColor: '#F8EDD6', borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#E3CCA0', paddingHorizontal: 14, paddingTop: 18, paddingBottom: 16 },
+  scroll: { backgroundColor: COLORS.gulungan, borderLeftWidth: 1, borderRightWidth: 1, borderColor: COLORS.gulunganTepi, paddingHorizontal: 14, paddingTop: 18, paddingBottom: 16 },
   roll: { position: 'absolute', left: -9, right: -9, height: 13, borderRadius: 7, backgroundColor: '#D4B583', borderBottomWidth: 2, borderBottomColor: '#B48A55', zIndex: 2 },
   seal: { position: 'absolute', right: -4, top: -24, zIndex: 3 },
-  sources: { borderTopWidth: 1, borderStyle: 'dashed', borderTopColor: '#D2B888', marginTop: 12, paddingTop: 8, gap: 6 },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 18, paddingTop: 10, backgroundColor: 'rgba(242,231,211,0.96)' },
-});
+  sources: { borderTopWidth: 1, borderStyle: 'dashed', borderTopColor: COLORS.garisPutus, marginTop: 12, paddingTop: 8, gap: 6 },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 18, paddingTop: 10, backgroundColor: COLORS.kertasKaca },
+}));

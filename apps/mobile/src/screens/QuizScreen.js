@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Chip, CircleButton, Ribbon } from '../components/ui';
@@ -7,7 +7,8 @@ import { GlowBox, LinearGradientBox } from '../components/Gradient';
 import * as Api from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { fringeXml, gununganXml, wayangXml } from '../illustrations/art';
-import { COLORS, glass } from '../theme/colors';
+import { haptic } from '../components/motion';
+import { COLORS, glass, themed } from '../theme/colors';
 import { FONTS, TYPE } from '../theme/typography';
 
 const LETTERS = 'ABCDEFGH';
@@ -23,6 +24,19 @@ export default function QuizScreen({ route, navigation }) {
   const [error, setError] = useState(null);
   // ID percobaan tetap selama layar ini terbuka: kirim ulang (misal sinyal putus) tidak dihitung dobel
   const attemptId = useMemo(() => Api.newAttemptId(), []);
+
+  // Tanya dulu sebelum keluar kalau sudah ada jawaban (tombol kembali / gesture / tombol back Android)
+  const finished = useRef(false);
+  const answeredRef = useRef(0);
+  answeredRef.current = Object.keys(answers).length;
+  useEffect(() => navigation.addListener('beforeRemove', (e) => {
+    if (finished.current || answeredRef.current === 0) return;
+    e.preventDefault();
+    Alert.alert('Keluar dari kuis?', 'Jawabanmu belum dikirim dan akan hilang.', [
+      { text: 'Lanjut kuis', style: 'cancel' },
+      { text: 'Keluar', style: 'destructive', onPress: () => navigation.dispatch(e.data.action) },
+    ]);
+  }), [navigation]);
 
   const q = quiz.questions[index];
   const total = quiz.questions.length;
@@ -40,8 +54,11 @@ export default function QuizScreen({ route, navigation }) {
         lang,
         answers: quiz.questions.map((qq) => ({ questionId: qq.questionId, optionId: answers[qq.questionId] })),
       });
+      finished.current = true;
+      if (res.passed) haptic.success(); else haptic.warning();
       navigation.replace('QuizResult', { result: res, missionId, locationId, locationName, checkInId, quiz });
     } catch (e) {
+      haptic.error();
       setError(e.code === 'CHECK_IN_EXPIRED'
         ? 'Waktu check-in habis (30 menit). Kembali ke peta dan check-in lagi di lokasi.'
         : e.message);
@@ -74,7 +91,7 @@ export default function QuizScreen({ route, navigation }) {
         {q.options.map((o, i) => {
           const on = chosen === o.optionId;
           return (
-            <Pressable key={o.optionId} onPress={() => setAnswers({ ...answers, [q.questionId]: o.optionId })}
+            <Pressable key={o.optionId} onPress={() => { haptic.select(); setAnswers({ ...answers, [q.questionId]: o.optionId }); }}
               accessibilityRole="radio" accessibilityState={{ selected: on }} style={[styles.opt, on && styles.optOn]}>
               <View style={[styles.letter, on && { backgroundColor: COLORS.marun }]}>
                 <Text style={[TYPE.label, { color: COLORS.kartu }]}>{LETTERS[i]}</Text>
@@ -101,7 +118,7 @@ export default function QuizScreen({ route, navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 26 },
   paper: { backgroundColor: '#F8EDD6', borderRadius: 6, paddingTop: 28, paddingBottom: 18, paddingHorizontal: 18, borderBottomWidth: 5, borderBottomColor: '#C9A574', marginBottom: 22 },
   paperBorder: { position: 'absolute', top: 5, left: 5, right: 5, bottom: 5, borderWidth: 1, borderStyle: 'dashed', borderColor: '#D2B888', borderRadius: 4 },
@@ -112,4 +129,4 @@ const styles = StyleSheet.create({
   letter: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: glass(0.14) },
   optText: { flex: 1, fontFamily: FONTS.teksSedang, fontSize: 14.5, color: COLORS.kartu },
   bottom: { position: 'absolute', left: 18, right: 18, bottom: 0, flexDirection: 'row', gap: 10 },
-});
+}));

@@ -3,8 +3,10 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Input, Logo, PaperBackground, Scene } from '../components/ui';
 import { LinearGradientBox } from '../components/Gradient';
+import { useToast } from '../components/feedback';
+import { haptic } from '../components/motion';
 import { useAuth } from '../context/AuthContext';
-import { COLORS } from '../theme/colors';
+import { COLORS, themed } from '../theme/colors';
 import { FONTS, TYPE } from '../theme/typography';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -13,6 +15,7 @@ export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const toast = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
@@ -29,7 +32,10 @@ export default function LoginScreen({ navigation }) {
     setLoading(true);
     try {
       await login(email, password);
+      haptic.success();
+      toast.show('Selamat datang kembali, penjelajah!', 'gold');
     } catch (err) {
+      haptic.error();
       setFormError(err.code === 'INVALID_CREDENTIALS' || err.status === 401 ? 'Email atau kata sandi salah.' : err.message);
     } finally {
       setLoading(false);
@@ -66,10 +72,10 @@ export default function LoginScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   brand: { position: 'absolute', left: 18, flexDirection: 'row', alignItems: 'center', gap: 8 },
   card: { flex: 1, marginTop: -86, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden', paddingTop: 22, paddingHorizontal: 18 },
   formError: { ...TYPE.kecil, color: COLORS.eror, marginTop: 4 },
   link: { ...TYPE.teks, color: COLORS.abu, textAlign: 'center' },
-  linkStrong: { fontFamily: FONTS.teksTebal, color: COLORS.marun, textDecorationLine: 'underline' },
-});
+  linkStrong: { fontFamily: FONTS.teksTebal, color: COLORS.aksen, textDecorationLine: 'underline' },
+}));
