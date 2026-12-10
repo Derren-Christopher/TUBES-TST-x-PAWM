@@ -15,77 +15,77 @@ LOCATIONS = [
         "name_id": "Titik Nol Kilometer", "name_en": "Kilometer Zero",
         "address": "Jl. Asia Afrika, Bandung", "category": "history",
         # Tugu di depan Kantor Dinas Bina Marga dan Penataan Ruang Jabar (koordinat dari Google Maps).
-        "latitude": -6.921381534111622, "longitude": 107.61117211799434, "is_published": 1, "radius_m": 250,
+        "latitude": -6.921381534111622, "longitude": 107.61117211799434, "is_published": 1, "radius_m": 300,
     },
     {
         "id": "gedung-merdeka", "city_id": "bandung",
         "name_id": "Gedung Merdeka", "name_en": "Merdeka Building",
         "address": "Jl. Asia Afrika No. 65, Bandung", "category": "history",
         # Sumber: koordinat artikel Wikipedia "Merdeka Building" (6.92114°S 107.60922°E).
-        "latitude": -6.92114, "longitude": 107.60922, "is_published": 1, "radius_m": 250,
+        "latitude": -6.92114, "longitude": 107.60922, "is_published": 1, "radius_m": 300,
     },
     {
         "id": "aula-barat-itb", "city_id": "bandung",
         "name_id": "Aula Barat ITB", "name_en": "ITB West Hall",
         "address": "Kampus ITB Ganesha, Jl. Ganesa No. 10, Bandung", "category": "history",
         # Koordinat dari Google Maps (Aula Barat ITB, Jl. Ganesha No. 10).
-        # Radius 250 m (sama untuk semua titik) supaya check-in tetap mudah walau GPS kurang akurat.
-        "latitude": -6.8924251, "longitude": 107.6099353, "is_published": 1, "radius_m": 250,
+        # Radius 300 m (sama untuk semua titik) supaya check-in tetap mudah walau GPS kurang akurat.
+        "latitude": -6.8924251, "longitude": 107.6099353, "is_published": 1, "radius_m": 300,
     },
     # Destinasi katalog. Koordinat menyatakan posisi tempat, bukan titik check-in misi.
     {
         "id": "gedung-sate", "city_id": "bandung",
         "name_id": "Gedung Sate", "name_en": "Gedung Sate",
         "address": "Jl. Diponegoro No. 22, Bandung", "category": "history",
-        "latitude": -6.902459, "longitude": 107.61873, "is_published": 1, "radius_m": 250,
+        "latitude": -6.902459, "longitude": 107.61873, "is_published": 1, "radius_m": 300,
     },
     {
         "id": "museum-geologi", "city_id": "bandung",
         "name_id": "Museum Geologi", "name_en": "Geology Museum",
         "address": "Jl. Diponegoro No. 57, Bandung", "category": "history",
-        "latitude": -6.90071, "longitude": 107.621496, "is_published": 1, "radius_m": 250,
+        "latitude": -6.90071, "longitude": 107.621496, "is_published": 1, "radius_m": 300,
     },
     {
         "id": "museum-konferensi-asia-afrika", "city_id": "bandung",
         "name_id": "Museum Konferensi Asia Afrika", "name_en": "Museum of the Asian-African Conference",
         "address": "Jl. Asia Afrika No. 65, Bandung", "category": "history",
-        "latitude": -6.92107, "longitude": 107.60956, "is_published": 1, "radius_m": 250,
+        "latitude": -6.92107, "longitude": 107.60956, "is_published": 1, "radius_m": 300,
     },
     {
         "id": "museum-sri-baduga", "city_id": "bandung",
         "name_id": "Museum Sri Baduga", "name_en": "Sri Baduga Museum",
         "address": "Jl. BKR No. 185, Bandung", "category": "history",
-        "latitude": -6.93752, "longitude": 107.60359, "is_published": 1, "radius_m": 250,
+        "latitude": -6.93752, "longitude": 107.60359, "is_published": 1, "radius_m": 300,
     },
     {
         "id": "museum-pos-indonesia", "city_id": "bandung",
         "name_id": "Museum Pos Indonesia", "name_en": "Indonesia Postal Museum",
         "address": "Jl. Cilaki No. 73, Bandung", "category": "history",
-        "latitude": -6.902333, "longitude": 107.619972, "is_published": 1, "radius_m": 250,
+        "latitude": -6.902333, "longitude": 107.619972, "is_published": 1, "radius_m": 300,
     },
     {
         "id": "museum-mandala-wangsit-siliwangi", "city_id": "bandung",
         "name_id": "Museum Mandala Wangsit Siliwangi", "name_en": "Mandala Wangsit Siliwangi Museum",
         "address": "Jl. Lembong No. 38, Bandung", "category": "history",
-        "latitude": -6.917722, "longitude": 107.611278, "is_published": 1, "radius_m": 250,
+        "latitude": -6.917722, "longitude": 107.611278, "is_published": 1, "radius_m": 300,
     },
     {
         "id": "monumen-perjuangan-rakyat-jawa-barat", "city_id": "bandung",
         "name_id": "Monumen Perjuangan Rakyat Jawa Barat", "name_en": "West Java People's Struggle Monument",
         "address": "Jl. Dipati Ukur No. 48, Bandung", "category": "history",
-        "latitude": -6.893444, "longitude": 107.618556, "is_published": 1, "radius_m": 250,
+        "latitude": -6.893444, "longitude": 107.618556, "is_published": 1, "radius_m": 300,
     },
     {
         "id": "saung-angklung-udjo", "city_id": "bandung",
         "name_id": "Saung Angklung Udjo", "name_en": "Saung Angklung Udjo",
         "address": "Jl. Padasuka No. 118, Bandung", "category": "culture",
-        "latitude": -6.89759, "longitude": 107.65466, "is_published": 1, "radius_m": 250,
+        "latitude": -6.89759, "longitude": 107.65466, "is_published": 1, "radius_m": 300,
     },
     {
         "id": "museum-barli", "city_id": "bandung",
         "name_id": "Museum Barli", "name_en": "Barli Museum",
         "address": "Jl. Prof. Dr. Sutami No. 91, Bandung", "category": "culture",
-        "latitude": -6.878056, "longitude": 107.587222, "is_published": 1, "radius_m": 250,
+        "latitude": -6.878056, "longitude": 107.587222, "is_published": 1, "radius_m": 300,
     },
 ]
 

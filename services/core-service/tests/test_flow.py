@@ -88,7 +88,7 @@ def test_check_in_outside_geofence(client):
     r = check_in(client, h, "km-0", (-6.9300, 107.6200))
     assert r.status_code == 422
     body = r.json()
-    assert body["code"] == "OUTSIDE_GEOFENCE" and body["distanceM"] > body["radiusM"] == 250
+    assert body["code"] == "OUTSIDE_GEOFENCE" and body["distanceM"] > body["radiusM"] == 300
 
 
 def test_check_in_location_not_next(client):
