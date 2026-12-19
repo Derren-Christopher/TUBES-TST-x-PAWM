@@ -23,7 +23,9 @@
       },
       "permissions": [
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "plugins": [
@@ -35,6 +37,11 @@
           "locationWhenInUsePermission": "LokaCerita memakai lokasimu untuk membuka cerita saat kamu tiba di titik misi."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "32ce9216-d7a7-4e60-b61d-8676921dc283"
+      }
+    }
   }
 }
